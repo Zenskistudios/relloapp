@@ -87,6 +87,7 @@ a.post-time{padding:2px 0}
 .action-detail{display:flex;flex-direction:column;gap:8px;margin-top:10px;font-size:14px;font-weight:700}
 .action-detail textarea{width:100%;min-height:80px;padding:12px 14px;border:1px solid var(--line2);border-radius:14px;background:var(--paper);color:var(--ink);font-size:16px;resize:vertical}
 .action-buttons{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.action-buttons button{height:44px}
 .primary.danger{background:#9b2c1f}
 .action-done{margin:0;padding:12px 14px;border-radius:14px;background:var(--tint);font-size:14px;font-weight:700;color:var(--green)}
 .board-notice{margin:0 24px 12px;padding:12px 14px;border-radius:14px;background:var(--tint);font-size:14px;font-weight:700;color:var(--green)}
