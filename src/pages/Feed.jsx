@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Link, useSearchParams } from 'react-router'
+import { Link, useLocation, useSearchParams } from 'react-router'
 import { useAuth } from '../auth/AuthContext.js'
 import AppShell from '../components/AppShell.jsx'
 import Icon from '../components/Icon.jsx'
@@ -13,6 +13,7 @@ export default function Feed() {
   const [refreshes, setRefreshes] = useState(0)
   const [params, setParams] = useSearchParams()
   const topic = TOPICS.find((item) => item.id === params.get('topic'))
+  const notice = useLocation().state?.notice
 
   return (
     <AppShell>
@@ -42,6 +43,11 @@ export default function Feed() {
           )}
         </div>
       </header>
+      {notice && (
+        <p className="board-notice" role="status">
+          {notice}
+        </p>
+      )}
       {supabase ? (
         <>
           <div className="topic-row" role="group" aria-label="Filter by topic">

@@ -11,8 +11,9 @@ export default function Contact() {
 
       <h2>Report a post</h2>
       <p>
-        Open the post, use the share button to copy its link, and send us the link with a short note
-        about what is wrong.
+        Open the post and choose Report post. If you are not signed in, or it is urgent, use the
+        share button to copy the post’s link and email it to us with a short note about what is
+        wrong.
       </p>
       <p>
         <a className="info-action" href={mailLink('Report a post')}>
@@ -22,12 +23,12 @@ export default function Contact() {
 
       <h2>Delete a post or your account</h2>
       <p>
-        RELLO does not yet have a delete button. Email us from the address you sign in with and tell
-        us what to delete.
+        To delete your own post, open it and choose Delete post. To delete your account, email us
+        from the address you sign in with.
       </p>
       <p>
-        <a className="info-action" href={mailLink('Delete my post or account')}>
-          Ask for deletion
+        <a className="info-action" href={mailLink('Delete my account')}>
+          Ask to delete your account
         </a>
       </p>
 

@@ -4,6 +4,7 @@ import { useAuth } from '../auth/AuthContext.js'
 import AppShell from '../components/AppShell.jsx'
 import Icon from '../components/Icon.jsx'
 import { TOPICS } from '../lib/categories.js'
+import { postErrorMessage } from '../lib/messages.js'
 import { MAX_INPUT_MB, preparePhoto } from '../lib/photos.js'
 import { createPost } from '../lib/posts.js'
 
@@ -74,7 +75,7 @@ export default function Create() {
     } catch (err) {
       console.error('Could not publish:', err.message)
       // The text and photo stay on the page so nothing is lost.
-      setError('Your post was not sent. Check your connection and try again.')
+      setError(postErrorMessage(err))
       setBusy(false)
     }
   }

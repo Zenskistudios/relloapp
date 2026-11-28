@@ -57,6 +57,14 @@ export default function Privacy() {
           your sign-ins.
         </li>
         <li>
+          <strong>Reports:</strong> if you report a post, we keep your reason and note that you sent
+          it. The person who posted is not shown who reported them.
+        </li>
+        <li>
+          <strong>Safety records:</strong> the times you posted, to enforce posting limits, and, if
+          we block an account, a note of why.
+        </li>
+        <li>
           <strong>Messages you send us:</strong> your email address and what you write.
         </li>
       </ul>
@@ -118,13 +126,21 @@ export default function Privacy() {
       <h2>How long we keep it</h2>
       <ul>
         <li>
-          Your account and posts stay until you ask us to delete them, or until we remove them
+          Your account and posts stay until you delete them or ask us to, or until we remove them
           under our <Link to="/terms">Terms</Link>.
+        </li>
+        <li>
+          Deleting your post removes the post, its photo and any reports about it. Temporary copies
+          of a photo may remain in caches for a while.
         </li>
         <li>
           A post we hide stops appearing on RELLO, but we may keep a record of it. A photo is
           stored as a separate file with its own web address, which can still open until the file is
           deleted. When you ask us to delete a post, we delete its photo too.
+        </li>
+        <li>
+          The record of when you posted is only needed for a day, and old entries are cleared as new
+          posts come in. A note about a blocked account is kept while the account exists.
         </li>
         <li>Technical records are kept for the periods set by our service providers.</li>
         <li>
@@ -142,11 +158,12 @@ export default function Privacy() {
         <li>limit how we use your information, or stop using it.</li>
       </ul>
       <p>
-        Where we rely on your consent, you can withdraw it at any time. RELLO does not yet have a
-        delete button, so email <a href={mailLink('My information')}>{CONTACT_EMAIL}</a> from the
-        address you sign in with. We may ask for more detail to confirm it is you. We aim to reply
-        within 30 days. Copies that other people have already saved or shared are outside our
-        control.
+        You can delete your own post yourself: open it and choose Delete post. For anything else,
+        including deleting your account, email{' '}
+        <a href={mailLink('My information')}>{CONTACT_EMAIL}</a> from the address you sign in with.
+        We may ask for more detail to confirm it is you. We aim to reply within 30 days. Where we
+        rely on your consent, you can withdraw it at any time. Copies that other people have already
+        saved or shared are outside our control.
       </p>
       <p>
         If you are unhappy with how we handle your information, you can complain to the{' '}

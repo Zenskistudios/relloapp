@@ -40,15 +40,25 @@ export async function uploadPhoto(blob, userId) {
   const path = `${userId}/${crypto.randomUUID()}.jpg`
   const { error } = await supabase.storage
     .from(BUCKET)
-    // Every upload gets a new name, so browsers can keep it for a year.
-    .upload(path, blob, { contentType: 'image/jpeg', cacheControl: '31536000' })
+    // Kept in caches for an hour only, so a deleted photo soon stops showing.
+    .upload(path, blob, { contentType: 'image/jpeg', cacheControl: '3600' })
+  if (error?.message.includes('row-level security')) throw new Error('RELLO_PHOTO_REFUSED')
   if (error) throw error
   return path
 }
 
-export async function removePhoto(path) {
+export async function deletePhoto(path) {
   const { error } = await supabase.storage.from(BUCKET).remove([path])
-  if (error) console.error('Could not remove an unused photo:', error.message)
+  if (error) throw error
+}
+
+// For tidying up: a failure here must not hide the error that came before it.
+export async function removePhoto(path) {
+  try {
+    await deletePhoto(path)
+  } catch (err) {
+    console.error('Could not remove an unused photo:', err.message)
+  }
 }
 
 export function photoUrl(path) {

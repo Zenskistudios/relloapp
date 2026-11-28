@@ -4,6 +4,7 @@ import AppShell from '../components/AppShell.jsx'
 import Avatar from '../components/Avatar.jsx'
 import Icon from '../components/Icon.jsx'
 import Notice, { SetupNotice } from '../components/Notice.jsx'
+import PostActions from '../components/PostActions.jsx'
 import ShareButton from '../components/ShareButton.jsx'
 import { topicFor } from '../lib/categories.js'
 import { capitalizeFirst, timeAgo } from '../lib/format.js'
@@ -130,6 +131,7 @@ function PostView({ id }) {
         </div>
         {post.body && <p className="post-text">{post.body}</p>}
         <p className="post-note">Posted by a community member. Not officially verified.</p>
+        <PostActions post={post} />
       </div>
     </article>
   )

@@ -1,12 +1,9 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { useNavigationType } from 'react-router'
+import { remembered } from '../lib/listMemory.js'
 import { fetchPosts, PAGE_SIZE } from '../lib/posts.js'
 import Notice from './Notice.jsx'
 import PostCard from './PostCard.jsx'
-
-// What each list showed when it was last left, so that going back from a post
-// returns to the same place.
-const remembered = new Map()
 
 export default function PostList({ authorId, category, empty, restore = true }) {
   const cacheKey = `${authorId ?? ''}|${category ?? ''}`

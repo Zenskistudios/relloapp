@@ -51,6 +51,12 @@ export default function Terms() {
         put yourself in danger to get a picture.
       </p>
 
+      <h2>Limits</h2>
+      <p>
+        To keep out spam, one account can post 3 times in 10 minutes and 10 times in 24 hours, and
+        send 20 reports in 24 hours. Photo uploads are limited too. We may change these limits.
+      </p>
+
       <h2>Your posts belong to you</h2>
       <p>
         You keep ownership of what you post. You give us permission, free of charge, to store,
@@ -60,14 +66,15 @@ export default function Terms() {
 
       <h2>Reporting and removal</h2>
       <p>
-        If a post breaks these rules, send us its link and tell us why. See{' '}
-        <Link to="/contact">Contact</Link>. We may hide or delete any post, and suspend or close any
-        account, that breaks these rules or the law, or puts people at risk.
+        If a post breaks these rules, open it and choose Report post, or{' '}
+        <Link to="/contact">email us</Link>. Do not send false reports. We may hide or delete any
+        post, and block, suspend or close any account, that breaks these rules or the law, or puts
+        people at risk.
       </p>
       <p>
-        To delete your own post or account, email{' '}
-        <a href={mailLink('Delete my post or account')}>{CONTACT_EMAIL}</a> from the address you sign
-        in with.
+        You can delete your own post: open it and choose Delete post. To delete your account, email{' '}
+        <a href={mailLink('Delete my account')}>{CONTACT_EMAIL}</a> from the address you sign in
+        with.
       </p>
 
       <h2>The service</h2>

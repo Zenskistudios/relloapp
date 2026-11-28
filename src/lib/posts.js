@@ -1,10 +1,10 @@
-import { removePhoto, uploadPhoto } from './photos.js'
+import { deletePhoto, removePhoto, uploadPhoto } from './photos.js'
 import { supabase } from './supabase.js'
 
 export const PAGE_SIZE = 20
 
 const POST_FIELDS = `
-  id, category, body, location, image_path, created_at,
+  id, author_id, category, body, location, image_path, created_at,
   author:profiles!posts_author_id_fkey ( handle, display_name )
 `
 
@@ -50,6 +50,20 @@ export async function createPost({ body, category, location, commentsEnabled, ph
     if (imagePath && error.code) await removePhoto(imagePath)
     throw error
   }
+}
+
+// The photo goes first: if that fails, the post stays and can be deleted again,
+// instead of leaving a photo online with no post to delete it from.
+// Gives 'deleted', or 'gone' if the post had already been removed or hidden.
+export async function deletePost({ id, image_path }) {
+  if (image_path) await deletePhoto(image_path)
+  const { data, error } = await supabase.from('posts').delete().eq('id', id).select('id')
+  if (error) throw error
+  if (data.length > 0) return 'deleted'
+  // The security rules skip a post without an error. If it can still be seen,
+  // it was not deleted.
+  if (await fetchPost(id)) throw new Error('No post was deleted.')
+  return 'gone'
 }
 
 // Gives null when the post does not exist, was removed or is hidden.
