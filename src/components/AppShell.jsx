@@ -1,6 +1,7 @@
 import { Link, NavLink } from 'react-router'
 import { useAuth } from '../auth/AuthContext.js'
 import Icon from './Icon.jsx'
+import InfoLinks from './InfoLinks.jsx'
 
 // `focused` screens (one post, writing a post) hide the phone's bottom bar.
 export default function AppShell({ children, focused = false }) {
@@ -48,6 +49,7 @@ export default function AppShell({ children, focused = false }) {
             Posts appear newest first. They are written by members of the community and are not
             officially verified.
           </p>
+          <InfoLinks />
         </section>
       </aside>
     </div>

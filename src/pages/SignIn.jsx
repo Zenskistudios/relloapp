@@ -48,6 +48,11 @@ export default function SignIn() {
             <p className="auth-switch">
               Your Google name appears on your public profile. Your email address does not.
             </p>
+            <p className="auth-consent">
+              You must be 18 or older. By continuing you agree to the{' '}
+              <Link to="/terms">Terms</Link>. The <Link to="/privacy">Privacy</Link> page explains
+              what we keep.
+            </p>
           </>
         ) : (
           <SetupNotice />

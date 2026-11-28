@@ -1,4 +1,5 @@
 import { Link } from 'react-router'
+import InfoLinks from '../components/InfoLinks.jsx'
 import Logo from '../components/Logo.jsx'
 
 // Only what works today. Add to these lists when a new feature goes live.
@@ -115,6 +116,7 @@ export default function Landing() {
       <footer>
         <Logo />
         <p>Posts are written by community members and are not officially verified.</p>
+        <InfoLinks />
         <small>© 2026 RELLO</small>
       </footer>
     </main>
