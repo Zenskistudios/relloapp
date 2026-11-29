@@ -1,92 +1,106 @@
 # RELLO
 
-A notebook-styled community noticeboard, built with React, Vite and Supabase.
+Your community. Your voice. Your information.
 
-**Working now:** Google sign-in, a public newest-first noticeboard, posts with text, one photo, a
-category and location, and public profiles.
+RELLO is a public community noticeboard for Nigeria. People share safety, traffic,
+power, water and weather updates, and notices from their area.
 
-**Not built yet:** likes, comments, Confirmed, bookmarks, delete, report, profile editing,
-video, Stories, follows, notifications and search. The database already has tables and security
-rules for comments, reactions, bookmarks and reports.
+## What this version is
 
-## Setup
+A working frontend with **no server yet**. Accounts, posts, comments, stories,
+photos, videos and settings are saved in the visitor's own browser. Nothing is
+shared between people or devices. The app says so on screen, and the sample people
+and posts are marked as samples.
 
-You need Node.js 22.12 or newer.
+It must not be presented to the public as a live community until a backend is
+connected.
 
-### 1. Create the database
+## Run it
 
-1. Create a project at [supabase.com](https://supabase.com).
-2. Open **SQL Editor**, paste all of [`supabase/schema.sql`](supabase/schema.sql) and run it once.
-3. Do the same with [`supabase/photos.sql`](supabase/photos.sql).
+Needs Node 22.12 or newer.
 
-### 2. Connect the app
-
-```sh
-cp .env.example .env.local
+```bash
+npm ci
+npm run dev        # http://localhost:3000
 ```
 
-Fill in the project URL and the **publishable** key from the dashboard. Never use a secret or
-`service_role` key in this app.
+| Command            | What it does                                              |
+| ------------------ | --------------------------------------------------------- |
+| `npm run check`    | Lint, type check, unit tests and production build         |
+| `npm run test:e2e` | Production build, then browser tests (phone and desktop)  |
+| `npm run build`    | Production build                                          |
+| `npm start`        | Serve the production build                                |
 
-### 3. Turn on Google sign-in
+Browser tests use Playwright's Chromium. If it is not installed on your machine,
+run `npx playwright install chromium` once.
 
-1. In [Google Cloud Console](https://console.cloud.google.com), open **Google Auth Platform**,
-   set up the consent screen, then create a client of type **Web application**.
-2. Authorized JavaScript origins: `http://localhost:5173` (add your live address later).
-3. Authorized redirect URI: copy the callback URL from Supabase under
-   **Authentication > Providers > Google**. It ends in `/auth/v1/callback`.
-4. Paste the Google client ID and secret into that Supabase page and enable the provider.
-5. In Supabase **Authentication > URL Configuration**, set the Site URL to
-   `http://localhost:5173` and add `http://localhost:5173/auth/callback` to the redirect URLs.
-6. While the Google app is in testing mode, add each tester as a test user, or publish the app.
+## What works
 
-### 4. Run it
+- Sign up, sign in, sign out, change password and delete account, with form checks.
+- Posts: write, add a photo or video, preview, publish, edit and delete.
+- Home feed (newest first), category filters, and search for posts, people and places.
+- Like, bookmark, repost, comment and report.
+- Stories that expire after 24 hours, with pause, next, previous and sound controls.
+- Public profiles, profile editing with profile and cover photos.
+- Settings for location, privacy and notifications.
+- Phone and desktop layouts, installable as an app, with an offline page.
 
-```sh
-npm install
-npm run dev
-```
+## What needs the backend
 
-Open <http://localhost:5173> (use `localhost`, so it matches the addresses above).
+| Feature                  | Today                                                    |
+| ------------------------ | -------------------------------------------------------- |
+| Sharing between people   | Data stays in one browser                                |
+| Google sign-in           | The button explains that it is not available             |
+| Password reset by email  | Not available                                            |
+| Email address checks     | Format only; no confirmation email                       |
+| Reports                  | Saved on the device; nobody receives them                |
+| Moderation and blocking  | Not built                                                |
+| Push or email alerts     | Not available; notifications show inside the app         |
 
-## Deploy to Vercel
-
-1. Import the repository in Vercel (framework preset: Vite).
-2. Add `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` as environment variables, then deploy.
-3. In Supabase, change the Site URL to the live address and add
-   `https://YOUR-DOMAIN/auth/callback` to the redirect URLs.
-4. In Google, add `https://YOUR-DOMAIN` to the authorized JavaScript origins.
-
-## Moderation, for now
-
-In the Supabase **Table Editor**, read the `reports` table. To remove a post from public view, set
-its `hidden_at` to the current time. If it has a photo, also delete that file under **Storage >
-post-photos** (the post's `image_path` names it), because the photo's address keeps working until
-you do.
-
-## Photos
-
-The app shrinks each photo to a JPEG under 1 MB before uploading it, which also removes the GPS
-location a camera may store in the file. This happens in the browser, so someone bypassing the app
-could upload a file with that data still in it. There is no daily upload limit yet.
-
-## Check your work
-
-```sh
-npm run build
-npm run lint
-```
-
-## Project layout
+## How the code is organised
 
 ```
 src/
-  pages/        one file per screen
-  components/   shared pieces
-  auth/         session and Google sign-in
-  lib/          Supabase client and data queries
-  later/        original mock-up, not used by the app
-supabase/
-  schema.sql    tables and security rules
-  photos.sql    photo uploads (run after schema.sql)
+  app/         routes (Next.js App Router)
+  components/  shared interface pieces and page layout
+  features/    one folder per area: auth, posts, stories, profile, settings, …
+  data/        types, the repository interface and the browser implementation
+  lib/         validation, limits, categories, dates
+tests/         unit tests for the data rules
+e2e/           browser tests
 ```
+
+### The data layer
+
+Screens never touch storage. They call the `RelloRepository` interface in
+`src/data/repository.ts` through the hooks in `src/data/hooks.ts`. Lint stops
+screens from importing `src/data/local/*`.
+
+To connect Supabase:
+
+1. Write `SupabaseRepository implements RelloRepository`.
+2. Return it from `createRepository()` in `src/data/index.ts`.
+3. Set `info.shared` to `true`.
+4. Rewrite the on-screen preview notes, the Privacy policy and the Terms.
+5. Remove the demo account and sample data.
+
+Permission checks in the browser version show how the app should behave. They are
+**not** security. With a real backend every rule must be enforced by the database
+(row level security) and storage policies. Only the Supabase publishable key may
+ever appear in frontend code.
+
+The SQL files in `supabase/` were written for the earlier version of RELLO. They
+do not match these types and need to be redesigned before use.
+
+## Hosting
+
+This is a Next.js server application. The earlier Vite version was a set of static
+files, so the hosting settings for it will not work here. Change the Cloudflare
+(or other host) build settings to support Next.js **before** merging this into
+`main`.
+
+## Credits
+
+Lagos street photo by
+[Ayoola Salako](https://unsplash.com/photos/vehicles-on-road-during-daytime-fjefNIs0230)
+on Unsplash.

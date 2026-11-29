@@ -1,0 +1,110 @@
+'use client'
+
+import { Megaphone, X } from 'lucide-react'
+import Link from 'next/link'
+import { useRouter } from 'next/navigation'
+import { useState, type FormEvent } from 'react'
+import { MenuButton } from '@/components/layout/MenuButton'
+import { ButtonLink, IconButton } from '@/components/ui/Button'
+import { CategoryChips } from '@/components/ui/Category'
+import { SearchBar } from '@/components/ui/SearchBar'
+import { EmptyState } from '@/components/ui/States'
+import { Wordmark } from '@/components/ui/Wordmark'
+import { useQuery } from '@/data/hooks'
+import { NotificationBell } from '@/features/notifications/NotificationBell'
+import { StoriesRow } from '@/features/stories/StoriesRow'
+import { categoryOf } from '@/lib/categories'
+import { useDismissed } from '@/lib/preferences'
+import { PostList } from './PostList'
+import { useCategoryParam } from './useCategoryParam'
+
+export function PreviewNotice() {
+  const [dismissed, dismiss] = useDismissed('preview-notice')
+  if (dismissed) return null
+  return (
+    <div className="flex items-start gap-2 rounded-xl border-[1.5px] border-butter bg-butter/45 py-1 pr-1 pl-3.5 text-sm">
+      <p className="flex-1 py-2">
+        <strong>Preview.</strong> The people and posts marked “Sample” are made up. Anything you add
+        is saved only in this browser; no one else can see it.
+      </p>
+      <IconButton label="Close this notice" onClick={dismiss}>
+        <X className="size-4" />
+      </IconButton>
+    </div>
+  )
+}
+
+export function HomeScreen() {
+  const router = useRouter()
+  const [category, setCategory] = useCategoryParam()
+  const [query, setQuery] = useState('')
+  const posts = useQuery(`posts:home:${category ?? ''}`, (r) => r.listPosts({ category }))
+
+  const search = (event: FormEvent) => {
+    event.preventDefault()
+    const text = query.trim()
+    router.push(text ? `/explore?q=${encodeURIComponent(text)}` : '/explore')
+  }
+
+  return (
+    <div className="space-y-4">
+      <header className="flex items-center justify-between pt-3 lg:hidden">
+        <Wordmark href="/home" />
+        <div className="-mr-2.5 flex">
+          <NotificationBell />
+          <MenuButton />
+        </div>
+      </header>
+
+      <form role="search" onSubmit={search} className="lg:pt-5">
+        <SearchBar
+          label="Search posts, people and places"
+          placeholder="Search posts, people, places..."
+          value={query}
+          onValueChange={setQuery}
+        />
+      </form>
+
+      <CategoryChips value={category} onChange={setCategory} />
+      <StoriesRow />
+      <PreviewNotice />
+
+      <section aria-labelledby="feed-title" className="space-y-3">
+        <div>
+          <h1 id="feed-title" className="text-2xl font-bold">
+            What&rsquo;s happening?
+          </h1>
+          <p className="text-sm text-muted">
+            {category
+              ? `${categoryOf(category).label} posts, newest first.`
+              : 'The latest from your community, newest first.'}
+          </p>
+        </div>
+        <ButtonLink href="/create" variant="lavender" size="lg" block>
+          <Megaphone className="size-5" aria-hidden="true" />+ Create a post
+        </ButtonLink>
+        <PostList
+          posts={posts}
+          empty={
+            <EmptyState
+              icon={Megaphone}
+              title="Nothing here yet"
+              action={<ButtonLink href="/create">Write the first post</ButtonLink>}
+            >
+              {category ? (
+                <>
+                  No {categoryOf(category).label} posts.{' '}
+                  <Link href="/home" className="font-semibold underline">
+                    Show all posts
+                  </Link>
+                </>
+              ) : (
+                'Posts from your community will show here.'
+              )}
+            </EmptyState>
+          }
+        />
+      </section>
+    </div>
+  )
+}

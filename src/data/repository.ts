@@ -1,0 +1,95 @@
+import type {
+  Comment,
+  CommentView,
+  FeedItem,
+  Notification,
+  PostFilter,
+  PostInput,
+  PostView,
+  Profile,
+  ProfileInput,
+  Report,
+  ReportInput,
+  Settings,
+  SignInInput,
+  SignUpInput,
+  Story,
+  StoryGroup,
+  StoryInput,
+  User,
+  Viewer,
+} from './types'
+
+/**
+ * The only way the screens read or change data.
+ *
+ * To move to Supabase, write a second class that implements this interface and
+ * return it from `createRepository` in ./index.ts. No screen needs to change.
+ *
+ * Every method that changes something must check permissions itself and call the
+ * listeners registered with `subscribe` once the change is saved. Failures are
+ * thrown as `RelloError` with a message that can be shown as it is.
+ */
+export interface RelloRepository {
+  /** Facts about where this implementation keeps data, for honest on-screen notes. */
+  readonly info: {
+    /** True when other people can see what is saved. */
+    shared: boolean
+    /** False when data will be lost on closing the page. */
+    persistent: boolean
+  }
+
+  subscribe(listener: () => void): () => void
+
+  /* account */
+  getViewer(): Promise<Viewer | null>
+  signUp(input: SignUpInput): Promise<Viewer>
+  signIn(input: SignInInput): Promise<Viewer>
+  signInAsDemo(): Promise<Viewer>
+  signOut(): Promise<void>
+  changePassword(currentPassword: string, newPassword: string): Promise<void>
+  deleteAccount(password: string): Promise<void>
+
+  /* people */
+  getProfile(username: string): Promise<Profile | null>
+  searchPeople(query: string): Promise<User[]>
+  updateProfile(input: ProfileInput): Promise<User>
+  listProfileFeed(userId: string): Promise<FeedItem[]>
+
+  /* posts — always newest first */
+  listPosts(filter?: PostFilter): Promise<PostView[]>
+  getPost(postId: string): Promise<PostView | null>
+  createPost(input: PostInput): Promise<PostView>
+  updatePost(postId: string, input: PostInput): Promise<PostView>
+  deletePost(postId: string): Promise<void>
+  setLiked(postId: string, liked: boolean): Promise<void>
+  setBookmarked(postId: string, bookmarked: boolean): Promise<void>
+  setReposted(postId: string, reposted: boolean): Promise<void>
+
+  /* comments — oldest first */
+  listComments(postId: string): Promise<CommentView[]>
+  addComment(postId: string, body: string): Promise<Comment>
+  deleteComment(commentId: string): Promise<void>
+
+  /* stories — only ones that have not expired */
+  listStoryGroups(): Promise<StoryGroup[]>
+  addStory(input: StoryInput): Promise<Story>
+  deleteStory(storyId: string): Promise<void>
+  markStorySeen(storyId: string): Promise<void>
+
+  /* reports */
+  submitReport(input: ReportInput): Promise<void>
+  listMyReports(): Promise<Report[]>
+
+  /* settings and notifications */
+  getSettings(): Promise<Settings>
+  updateSettings(settings: Settings): Promise<Settings>
+  listNotifications(): Promise<Notification[]>
+  markNotificationsRead(): Promise<void>
+
+  /** Turns a `MediaRef.src` into an address a browser can load. */
+  resolveMediaUrl(src: string): Promise<string | null>
+
+  /** Puts the sample data back and removes everything saved here. */
+  reset(): Promise<void>
+}
