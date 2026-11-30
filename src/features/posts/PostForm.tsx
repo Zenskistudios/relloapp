@@ -14,6 +14,7 @@ import { useToast } from '@/components/ui/Toast'
 import { RelloError, messageFor } from '@/data/errors'
 import { useRepository } from '@/data/hooks'
 import type { CategoryId, PostView, User } from '@/data/types'
+import { IS_SHARED } from '@/lib/backend'
 import { LIMITS } from '@/lib/limits'
 import { postHref } from '@/lib/navigation'
 import { hasErrors, validatePost, type Errors, type PostField } from '@/lib/validation'
@@ -101,7 +102,7 @@ export function PostForm({
       const saved = post
         ? await repository.updatePost(post.id, input)
         : await repository.createPost(input)
-      toast(post ? 'Changes saved.' : 'Published. It is saved on this device.')
+      toast(post ? 'Changes saved.' : IS_SHARED ? 'Published.' : 'Published. It is saved on this device.')
       router.replace(postHref(saved.id))
     } catch (error) {
       setPending(false)

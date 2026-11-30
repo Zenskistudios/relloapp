@@ -8,6 +8,7 @@ import { Notice } from '@/components/ui/States'
 import { messageFor } from '@/data/errors'
 import { useRepository } from '@/data/hooks'
 import { REPORT_REASONS, type Report, type ReportReason } from '@/data/types'
+import { IS_SHARED } from '@/lib/backend'
 import { LIMITS } from '@/lib/limits'
 import { REASON_LABELS } from '@/lib/reports'
 
@@ -55,8 +56,17 @@ function ReportForm({ target, onClose }: { target: Report['target']; onClose: ()
     return (
       <div className="space-y-4">
         <Notice tone="success">
-          Your report is saved on this device. In this preview it is <strong>not sent to anyone</strong>
-          . If someone is in danger, call 112.
+          {IS_SHARED ? (
+            <>
+              Thank you. Your report has been sent to the people who run RELLO. If someone is in
+              danger, call 112.
+            </>
+          ) : (
+            <>
+              Your report is saved on this device. In this preview it is{' '}
+              <strong>not sent to anyone</strong>. If someone is in danger, call 112.
+            </>
+          )}
         </Notice>
         <Button block onClick={onClose}>
           Done
@@ -98,7 +108,7 @@ function ReportForm({ target, onClose }: { target: Report['target']; onClose: ()
           Cancel
         </Button>
         <Button type="submit" pending={pending}>
-          Save report
+          {IS_SHARED ? 'Send report' : 'Save report'}
         </Button>
       </div>
     </form>

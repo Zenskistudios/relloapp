@@ -9,6 +9,7 @@ import { TextField } from '@/components/ui/Field'
 import { Notice } from '@/components/ui/States'
 import { messageFor } from '@/data/errors'
 import { useRepository } from '@/data/hooks'
+import { IS_SHARED, SIGN_IN } from '@/lib/backend'
 import { safeNext, signUpHref } from '@/lib/navigation'
 import { hasErrors, validateSignIn } from '@/lib/validation'
 import { AlternativeSignIn, LocalAccountNote } from './AlternativeSignIn'
@@ -49,6 +50,7 @@ export function SignInForm() {
 
   return (
     <div className="space-y-5">
+      {SIGN_IN.email && (
       <form onSubmit={submit} noValidate className="space-y-3">
         <TextField
           name="email"
@@ -79,11 +81,20 @@ export function SignInForm() {
         <Button type="submit" variant="lavender" size="lg" block pending={pending}>
           Sign in
         </Button>
-        <p className="text-center text-sm text-muted">
-          Forgotten your password? Password reset needs the server, which is not connected yet.
-        </p>
+        {IS_SHARED ? (
+          <p className="text-center text-sm">
+            <Link href="/forgot-password" className="inline-block py-2 font-semibold underline">
+              Forgotten your password?
+            </Link>
+          </p>
+        ) : (
+          <p className="text-center text-sm text-muted">
+            Forgotten your password? Password reset needs the server, which is not connected yet.
+          </p>
+        )}
       </form>
-      <AlternativeSignIn onSignedIn={() => router.replace(next)} />
+      )}
+      <AlternativeSignIn next={next} onSignedIn={() => router.replace(next)} />
       <p className="text-center text-sm">
         New to RELLO?{' '}
         <Link href={signUpHref(next)} className="inline-block py-2 font-bold underline">

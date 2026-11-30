@@ -9,7 +9,9 @@ import { TextField } from '@/components/ui/Field'
 import { Notice } from '@/components/ui/States'
 import { RelloError, messageFor } from '@/data/errors'
 import { useRepository } from '@/data/hooks'
+import { SIGN_IN } from '@/lib/backend'
 import { safeNext, signInHref } from '@/lib/navigation'
+import { rememberReturnTo } from '@/lib/returnTo'
 import { hasErrors, validateSignUp, type Errors, type SignUpField } from '@/lib/validation'
 import { AlternativeSignIn, LocalAccountNote } from './AlternativeSignIn'
 import { focusFirstError } from './focus'
@@ -30,6 +32,20 @@ const EMPTY: Record<SignUpField, string> = {
   confirmPassword: '',
 }
 
+const agreement = (
+  <p className="text-center text-sm">
+    By continuing, you confirm you are 18 or older and agree to our{' '}
+    <Link href="/terms" className="font-semibold underline">
+      Terms of Service
+    </Link>{' '}
+    and{' '}
+    <Link href="/privacy" className="font-semibold underline">
+      Privacy Policy
+    </Link>
+    .
+  </p>
+)
+
 export function SignUpForm() {
   const repository = useRepository()
   const router = useRouter()
@@ -38,6 +54,7 @@ export function SignUpForm() {
   const [errors, setErrors] = useState<Errors<SignUpField>>({})
   const [problem, setProblem] = useState<string | null>(null)
   const [pending, setPending] = useState(false)
+  const [sentTo, setSentTo] = useState<string | null>(null)
 
   const submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
@@ -50,8 +67,9 @@ export function SignUpForm() {
 
     setPending(true)
     try {
-      await repository.signUp(values)
-      router.replace(next)
+      rememberReturnTo(next)
+      if (await repository.signUp(values)) router.replace(next)
+      else setSentTo(values.email)
     } catch (error) {
       if (error instanceof RelloError && error.field) {
         const field = { [error.field]: error.message }
@@ -64,8 +82,18 @@ export function SignUpForm() {
     }
   }
 
+  if (sentTo) {
+    return (
+      <Notice tone="success">
+        Check your email. We sent a link to <strong>{sentTo.trim()}</strong>. Open it on this device
+        to finish creating your account.
+      </Notice>
+    )
+  }
+
   return (
     <div className="space-y-5">
+      {SIGN_IN.email && (
       <form onSubmit={submit} noValidate className="space-y-3">
         {FIELDS.map(({ name, label, icon, type, autoComplete }) => (
           <TextField
@@ -93,19 +121,11 @@ export function SignUpForm() {
         <Button type="submit" variant="lavender" size="lg" block pending={pending}>
           Create account
         </Button>
-        <p className="text-center text-sm">
-          By continuing, you agree to our{' '}
-          <Link href="/terms" className="font-semibold underline">
-            Terms of Service
-          </Link>{' '}
-          and{' '}
-          <Link href="/privacy" className="font-semibold underline">
-            Privacy Policy
-          </Link>
-          .
-        </p>
+        {agreement}
       </form>
-      <AlternativeSignIn onSignedIn={() => router.replace(next)} />
+      )}
+      <AlternativeSignIn next={next} onSignedIn={() => router.replace(next)} />
+      {!SIGN_IN.email && agreement}
       <p className="text-center text-sm">
         Already have an account?{' '}
         <Link href={signInHref(next)} className="inline-block py-2 font-bold underline">

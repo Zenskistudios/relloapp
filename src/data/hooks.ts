@@ -47,9 +47,12 @@ export function useQuery<T>(
           if (active && mine === latest) setResult({ key, data, error: null })
         },
         (error: unknown) => {
-          if (active && mine === latest) {
-            setResult({ key, error: error instanceof Error ? error : new Error(String(error)) })
-          }
+          if (!active || mine !== latest) return
+          const failure = error instanceof Error ? error : new Error(String(error))
+          // A failed refresh leaves what is already on screen where it is.
+          setResult((shown) =>
+            shown?.key === key && shown.data !== undefined ? shown : { key, error: failure },
+          )
         },
       )
     }

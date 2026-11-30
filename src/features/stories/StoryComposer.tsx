@@ -14,6 +14,7 @@ import type { CategoryId } from '@/data/types'
 import { RequireAccount } from '@/features/auth/RequireAccount'
 import { MediaPicker } from '@/features/posts/MediaPicker'
 import { useMediaDraft } from '@/features/posts/useMediaDraft'
+import { IS_SHARED } from '@/lib/backend'
 import { categoryOf } from '@/lib/categories'
 import { cn } from '@/lib/cn'
 import { LIMITS } from '@/lib/limits'
@@ -83,7 +84,7 @@ function StoryForm() {
         Share story
       </Button>
       <p className="text-center text-sm text-muted">
-        Visible for 24 hours. In this preview, only in this browser.
+        Visible for 24 hours.{IS_SHARED ? ' Anyone can see it.' : ' In this preview, only in this browser.'}
       </p>
     </form>
   )

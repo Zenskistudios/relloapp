@@ -13,7 +13,7 @@ export type MediaKind = 'image' | 'video'
 
 export interface MediaRef {
   kind: MediaKind
-  /** A web address, or "local:<id>" for a file kept by the local store. */
+  /** A web address, or a short form only the repository that made it understands. */
   src: string
   alt: string
   credit?: { name: string; url: string }
@@ -43,6 +43,8 @@ export interface Viewer {
   email: string
   /** The shared demo account has no password and cannot be deleted. */
   isDemo: boolean
+  /** False for people who sign in another way, such as with Google. */
+  hasPassword: boolean
 }
 
 export interface Post {

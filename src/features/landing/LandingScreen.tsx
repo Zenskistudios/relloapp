@@ -8,6 +8,7 @@ import { Media } from '@/components/ui/Media'
 import { Wordmark } from '@/components/ui/Wordmark'
 import { useViewer } from '@/data/hooks'
 import type { MediaRef } from '@/data/types'
+import { IS_SHARED } from '@/lib/backend'
 import { CATEGORIES } from '@/lib/categories'
 import { cn } from '@/lib/cn'
 import { Skyline } from './Skyline'
@@ -147,7 +148,7 @@ export function LandingScreen() {
       <footer className="border-t border-line">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-5 py-6 text-sm">
           <p className="text-muted">
-            Preview version. Posts are not verified. In an emergency, call{' '}
+            {!IS_SHARED && 'Preview version. '}Posts are not verified. In an emergency, call{' '}
             <a href="tel:112" className="font-semibold underline">
               112
             </a>

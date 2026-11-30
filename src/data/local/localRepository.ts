@@ -1,11 +1,8 @@
 import { categoryOf } from '@/lib/categories'
 import { LIMITS, STORY_LIFETIME_MS } from '@/lib/limits'
-import { isKnownLocation } from '@/lib/locations'
 import { matchesLocation, matchesQuery } from '@/lib/search'
 import { isExpired } from '@/lib/time'
 import {
-  bioError,
-  characterCount,
   commentError,
   displayNameError,
   mediaError,
@@ -13,17 +10,23 @@ import {
   newPasswordError,
   normaliseEmail,
   normaliseUsername,
-  storyError,
   usernameError,
-  isCategoryId,
-  validatePost,
   validateSignIn,
   emailError,
 } from '@/lib/validation'
+import {
+  assertLocation,
+  assertPost,
+  assertProfile,
+  assertReport,
+  assertStory,
+  invalidIf,
+  missing,
+  signedOut,
+} from '../checks'
 import { RelloError } from '../errors'
 import type { RelloRepository } from '../repository'
 import {
-  REPORT_REASONS,
   type Comment,
   type CommentView,
   type FeedItem,
@@ -57,6 +60,9 @@ import type { BlobStore } from './storage'
 
 const LOCAL_PREFIX = 'local:'
 
+const noEmail = () =>
+  new RelloError('unsupported', 'Password reset needs the server, which is not connected yet.')
+
 export interface LocalRepositoryOptions {
   database: LocalDatabase
   media: BlobStore
@@ -71,13 +77,6 @@ const newestFirst = <T extends { createdAt: string; id?: string }>(a: T, b: T) =
 
 const oldestFirst = <T extends { createdAt: string }>(a: T, b: T) =>
   a.createdAt.localeCompare(b.createdAt)
-
-const signedOut = () => new RelloError('not-signed-in', 'Sign in to do that.')
-const missing = (what: string) => new RelloError('not-found', `That ${what} no longer exists.`)
-
-function invalidIf(message: string | undefined, field?: string): void {
-  if (message) throw new RelloError('invalid', message, field)
-}
 
 export class LocalRepository implements RelloRepository {
   readonly info: RelloRepository['info']
@@ -181,6 +180,25 @@ export class LocalRepository implements RelloRepository {
     })
   }
 
+  async signInWithGoogle(): Promise<void> {
+    throw new RelloError(
+      'unsupported',
+      'Google sign-in is not available in this preview. It works once RELLO is connected to its server.',
+    )
+  }
+
+  finishSignIn(): Promise<Viewer | null> {
+    return this.getViewer()
+  }
+
+  async requestPasswordReset(): Promise<void> {
+    throw noEmail()
+  }
+
+  async setNewPassword(): Promise<void> {
+    throw noEmail()
+  }
+
   async signOut(): Promise<void> {
     this.change((db) => {
       db.session = null
@@ -209,7 +227,7 @@ export class LocalRepository implements RelloRepository {
   async deleteAccount(password: string): Promise<void> {
     const { account } = this.requireAccountWithPassword(this.database.read())
     if (!(await passwordMatches(password, account.password!))) {
-      throw new RelloError('bad-credentials', 'That password is incorrect.', 'password')
+      throw new RelloError('bad-credentials', 'That password is incorrect.', 'confirmation')
     }
     const userId = account.userId
 
@@ -275,10 +293,7 @@ export class LocalRepository implements RelloRepository {
 
   async updateProfile(input: ProfileInput): Promise<User> {
     const before = this.requireUser(this.database.read())
-    invalidIf(displayNameError(input.displayName), 'displayName')
-    invalidIf(usernameError(input.username), 'username')
-    invalidIf(bioError(input.bio), 'bio')
-    this.assertLocation(input.location, before.location)
+    assertProfile(input, before.location)
     const username = normaliseUsername(input.username)
     this.assertUsernameFree(this.database.read(), username, before.id)
 
@@ -380,7 +395,7 @@ export class LocalRepository implements RelloRepository {
 
   async createPost(input: PostInput): Promise<PostView> {
     const author = this.requireUser(this.database.read())
-    this.assertPost(input, null)
+    assertPost(input, null)
     const media = await this.storeChange(input.media)
 
     try {
@@ -409,7 +424,7 @@ export class LocalRepository implements RelloRepository {
 
   async updatePost(postId: string, input: PostInput): Promise<PostView> {
     const existing = this.requireOwnPost(this.database.read(), postId)
-    this.assertPost(input, existing.location)
+    assertPost(input, existing.location)
     const media = await this.storeChange(input.media)
 
     try {
@@ -561,9 +576,7 @@ export class LocalRepository implements RelloRepository {
 
   async addStory(input: StoryInput): Promise<Story> {
     const author = this.requireUser(this.database.read())
-    invalidIf(storyError(input.text, input.media !== null), 'text')
-    invalidIf(isCategoryId(input.category) ? undefined : 'Select a category.', 'category')
-    this.assertLocation(input.location, null)
+    assertStory(input)
     const media = input.media ? await this.storeFile(input.media) : null
 
     try {
@@ -638,13 +651,7 @@ export class LocalRepository implements RelloRepository {
       if (target.authorId === user.id) {
         throw new RelloError('forbidden', `You cannot report your own ${type}. You can delete it.`)
       }
-      invalidIf(REPORT_REASONS.includes(input.reason) ? undefined : 'Choose a reason.', 'reason')
-      invalidIf(
-        characterCount(input.details.trim()) > LIMITS.reportDetails.max
-          ? `Use ${LIMITS.reportDetails.max} characters or fewer.`
-          : undefined,
-        'details',
-      )
+      assertReport(input)
       if (db.reports.some((r) => r.reporterId === user.id && r.target.id === id)) {
         throw new RelloError('taken', `You have already reported this ${type}.`)
       }
@@ -675,7 +682,7 @@ export class LocalRepository implements RelloRepository {
   async updateSettings(settings: Settings): Promise<Settings> {
     return this.change((db) => {
       const user = this.requireUser(db)
-      this.assertLocation(
+      assertLocation(
         settings.defaultLocation,
         this.settingsFor(db, user.id).defaultLocation,
       )
@@ -794,7 +801,12 @@ export class LocalRepository implements RelloRepository {
     const user = db.users.find((u) => u.id === userId)
     const account = db.accounts.find((a) => a.userId === userId)
     if (!user || !account) return null
-    return { user, email: account.email, isDemo: user.id === DEMO_USER_ID }
+    return {
+      user,
+      email: account.email,
+      isDemo: user.id === DEMO_USER_ID,
+      hasPassword: account.password !== null,
+    }
   }
 
   private requireUser(db: Database): User {
@@ -880,20 +892,6 @@ export class LocalRepository implements RelloRepository {
     if (db.users.some((u) => u.username === username && u.id !== ownerId)) {
       throw new RelloError('taken', 'That username is taken. Try another.', 'username')
     }
-  }
-
-  /** A place must come from the list, unless it is the one already saved. */
-  private assertLocation(location: string | null, current: string | null) {
-    if (location === null || location === current || isKnownLocation(location)) return
-    throw new RelloError('invalid', 'Choose a place from the list.', 'location')
-  }
-
-  private assertPost(input: PostInput, currentLocation: string | null) {
-    const errors = validatePost(input)
-    invalidIf(errors.headline, 'headline')
-    invalidIf(errors.body, 'body')
-    invalidIf(errors.category, 'category')
-    this.assertLocation(input.location, currentLocation)
   }
 
   private async storeFile(

@@ -7,6 +7,7 @@ import { EmptyState, ErrorState, Loading } from '@/components/ui/States'
 import { useQuery } from '@/data/hooks'
 import { CommentSection } from './CommentSection'
 import { PostCard } from './PostCard'
+import { IS_SHARED } from '@/lib/backend'
 
 export function PostNotFound() {
   return (
@@ -15,8 +16,9 @@ export function PostNotFound() {
       title="Post not found"
       action={<ButtonLink href="/home">Go to the feed</ButtonLink>}
     >
-      It may have been deleted. Posts written in this preview can only be opened in the browser where
-      they were written.
+      {IS_SHARED
+        ? 'It may have been deleted or removed, or the link is wrong.'
+        : 'It may have been deleted. Posts written in this preview can only be opened in the browser where they were written.'}
     </EmptyState>
   )
 }

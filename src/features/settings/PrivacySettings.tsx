@@ -1,6 +1,6 @@
 'use client'
 
-import { Lock } from 'lucide-react'
+import { AtSign, Lock } from 'lucide-react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useState, type FormEvent } from 'react'
@@ -13,6 +13,7 @@ import { RelloError, messageFor } from '@/data/errors'
 import { useQuery, useRepository } from '@/data/hooks'
 import type { Settings, Viewer } from '@/data/types'
 import { useAction } from '@/features/auth/useAction'
+import { IS_SHARED } from '@/lib/backend'
 import { postHref } from '@/lib/navigation'
 import { REASON_LABELS } from '@/lib/reports'
 import { formatDateTime } from '@/lib/time'
@@ -31,7 +32,11 @@ function MyReports() {
       <h2 id="reports-title" className="text-lg font-bold">
         Reports you made
       </h2>
-      <p className="mb-2 text-sm text-muted">Saved on this device. They have not been sent to anyone.</p>
+      <p className="mb-2 text-sm text-muted">
+        {IS_SHARED
+          ? 'Sent to the people who run RELLO.'
+          : 'Saved on this device. They have not been sent to anyone.'}
+      </p>
       <ul className="card divide-y divide-line px-4">
         {reports.data.map((report) => (
           <li key={report.id} className="py-3">
@@ -54,11 +59,11 @@ function MyReports() {
   )
 }
 
-function DeleteAccount({ onClose }: { onClose: () => void }) {
+function DeleteAccount({ viewer, onClose }: { viewer: Viewer; onClose: () => void }) {
   const repository = useRepository()
   const router = useRouter()
   const toast = useToast()
-  const [password, setPassword] = useState('')
+  const [confirmation, setConfirmation] = useState('')
   const [error, setError] = useState<string | undefined>()
   const [problem, setProblem] = useState<string | null>(null)
   const [pending, setPending] = useState(false)
@@ -66,15 +71,17 @@ function DeleteAccount({ onClose }: { onClose: () => void }) {
   const submit = async (event: FormEvent) => {
     event.preventDefault()
     if (!repository) return
-    if (!password) return setError('Enter your password.')
+    if (!confirmation) {
+      return setError(viewer.hasPassword ? 'Enter your password.' : 'Type your username.')
+    }
     setPending(true)
     try {
-      await repository.deleteAccount(password)
+      await repository.deleteAccount(confirmation)
       toast('Your account has been deleted.')
       router.replace('/home')
     } catch (failure) {
       setPending(false)
-      if (failure instanceof RelloError && failure.field === 'password') setError(failure.message)
+      if (failure instanceof RelloError && failure.field === 'confirmation') setError(failure.message)
       else setProblem(messageFor(failure))
     }
   }
@@ -82,18 +89,31 @@ function DeleteAccount({ onClose }: { onClose: () => void }) {
   return (
     <form onSubmit={submit} noValidate className="space-y-4">
       <p className="text-sm text-muted">
-        Your account, posts, comments, stories, likes and bookmarks will be erased from this
-        browser. This cannot be undone.
+        Your account, posts, comments, stories, likes and bookmarks will be erased
+        {IS_SHARED ? ' from RELLO' : ' from this browser'}. This cannot be undone.
+        {IS_SHARED && (
+          <>
+            {' '}
+            We keep a private copy of anything that was reported or removed, as the{' '}
+            <Link href="/privacy" className="underline">
+              privacy policy
+            </Link>{' '}
+            explains.
+          </>
+        )}
       </p>
       <TextField
-        label="Your password"
-        type="password"
-        icon={Lock}
-        autoComplete="current-password"
-        value={password}
+        label={viewer.hasPassword ? 'Your password' : 'Type your username to confirm'}
+        hint={viewer.hasPassword ? undefined : viewer.user.username}
+        type={viewer.hasPassword ? 'password' : 'text'}
+        icon={viewer.hasPassword ? Lock : AtSign}
+        autoComplete={viewer.hasPassword ? 'current-password' : 'off'}
+        autoCapitalize="none"
+        spellCheck={false}
+        value={confirmation}
         error={error}
         onChange={(event) => {
-          setPassword(event.target.value)
+          setConfirmation(event.target.value)
           setError(undefined)
         }}
       />
@@ -132,8 +152,8 @@ export function PrivacySettings({ settings, viewer }: { settings: Settings; view
         ))}
       </div>
       <p className="text-sm text-muted">
-        Your bookmarks are always private. Posts, comments and stories are public to whoever uses
-        RELLO in this browser.
+        Your bookmarks are always private. Posts, comments and stories are public
+        {IS_SHARED ? '.' : ' to whoever uses RELLO in this browser.'}
       </p>
 
       <MyReports />
@@ -152,7 +172,7 @@ export function PrivacySettings({ settings, viewer }: { settings: Settings; view
       </section>
 
       <Dialog open={deleting} onClose={() => setDeleting(false)} title="Delete your account?">
-        <DeleteAccount onClose={() => setDeleting(false)} />
+        <DeleteAccount viewer={viewer} onClose={() => setDeleting(false)} />
       </Dialog>
     </div>
   )

@@ -14,6 +14,7 @@ import { PostCard } from '@/features/posts/PostCard'
 import { PostList } from '@/features/posts/PostList'
 import { setParams } from '@/features/posts/useCategoryParam'
 import { storyHref } from '@/features/stories/StoriesRow'
+import { IS_SHARED } from '@/lib/backend'
 import { cn } from '@/lib/cn'
 import { formatMonthYear } from '@/lib/time'
 
@@ -144,8 +145,8 @@ export function ProfileScreen({ username }: { username: string }) {
       <div className="space-y-3 pt-3">
         <BackButton />
         <EmptyState icon={UserRoundX} title="No one by that name" action={<ButtonLink href="/explore">Search RELLO</ButtonLink>}>
-          The username @{username} is not in use. Accounts made in this preview exist only in the
-          browser where they were made.
+          The username @{username} is not in use.
+          {!IS_SHARED && ' Accounts made in this preview exist only in the browser where they were made.'}
         </EmptyState>
       </div>
     )

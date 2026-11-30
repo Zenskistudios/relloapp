@@ -14,6 +14,7 @@ import { useQuery } from '@/data/hooks'
 import { NotificationBell } from '@/features/notifications/NotificationBell'
 import { StoriesRow } from '@/features/stories/StoriesRow'
 import { categoryOf } from '@/lib/categories'
+import { IS_SHARED } from '@/lib/backend'
 import { useDismissed } from '@/lib/preferences'
 import { PostList } from './PostList'
 import { useCategoryParam } from './useCategoryParam'
@@ -67,7 +68,7 @@ export function HomeScreen() {
 
       <CategoryChips value={category} onChange={setCategory} />
       <StoriesRow />
-      <PreviewNotice />
+      {!IS_SHARED && <PreviewNotice />}
 
       <section aria-labelledby="feed-title" className="space-y-3">
         <div>

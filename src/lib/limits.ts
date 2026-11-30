@@ -1,6 +1,6 @@
 export const LIMITS = {
-  displayName: { min: 2, max: 50 },
-  username: { min: 3, max: 20 },
+  displayName: { min: 2, max: 60 },
+  username: { min: 3, max: 30 },
   email: { max: 254 },
   password: { min: 8, max: 128 },
   headline: { max: 100 },

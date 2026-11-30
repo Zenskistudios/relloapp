@@ -23,8 +23,8 @@ import type {
 /**
  * The only way the screens read or change data.
  *
- * To move to Supabase, write a second class that implements this interface and
- * return it from `createRepository` in ./index.ts. No screen needs to change.
+ * There are two implementations: ./local keeps everything in this browser, and
+ * ./supabase uses the shared server. `createRepository` in ./index.ts picks one.
  *
  * Every method that changes something must check permissions itself and call the
  * listeners registered with `subscribe` once the change is saved. Failures are
@@ -43,12 +43,21 @@ export interface RelloRepository {
 
   /* account */
   getViewer(): Promise<Viewer | null>
-  signUp(input: SignUpInput): Promise<Viewer>
+  /** Null when the person must open a link sent to their email first. */
+  signUp(input: SignUpInput): Promise<Viewer | null>
   signIn(input: SignInInput): Promise<Viewer>
   signInAsDemo(): Promise<Viewer>
+  /** Leaves the app for Google, which sends the person back to /auth/callback. */
+  signInWithGoogle(): Promise<void>
+  /** Completes a sign-in that returned to the app, and says who is signed in. */
+  finishSignIn(): Promise<Viewer | null>
+  requestPasswordReset(email: string): Promise<void>
+  /** For someone who arrived from a password reset email. */
+  setNewPassword(password: string): Promise<void>
   signOut(): Promise<void>
   changePassword(currentPassword: string, newPassword: string): Promise<void>
-  deleteAccount(password: string): Promise<void>
+  /** `confirmation` is the password, or the username when there is no password. */
+  deleteAccount(confirmation: string): Promise<void>
 
   /* people */
   getProfile(username: string): Promise<Profile | null>
@@ -90,6 +99,6 @@ export interface RelloRepository {
   /** Turns a `MediaRef.src` into an address a browser can load. */
   resolveMediaUrl(src: string): Promise<string | null>
 
-  /** Puts the sample data back and removes everything saved here. */
+  /** Local preview only: puts the sample data back and removes everything saved here. */
   reset(): Promise<void>
 }

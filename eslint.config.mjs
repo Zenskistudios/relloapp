@@ -11,7 +11,14 @@ export default defineConfig([
       // The data layer is the only place allowed to know where data is kept.
       'no-restricted-imports': [
         'error',
-        { patterns: [{ group: ['@/data/local/*'], message: 'Use the repository from @/data instead.' }] },
+        {
+          patterns: [
+            {
+              group: ['@/data/local/*', '@/data/supabase/*'],
+              message: 'Use the repository from @/data instead.',
+            },
+          ],
+        },
       ],
     },
   },

@@ -43,6 +43,12 @@ export function PasswordForm({ viewer }: { viewer: Viewer }) {
     )
   }
 
+  if (!viewer.hasPassword) {
+    return (
+      <Notice>You sign in with Google, so there is no RELLO password to change.</Notice>
+    )
+  }
+
   const submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
     if (!repository) return

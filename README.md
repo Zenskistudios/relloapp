@@ -5,15 +5,24 @@ Your community. Your voice. Your information.
 RELLO is a public community noticeboard for Nigeria. People share safety, traffic,
 power, water and weather updates, and notices from their area.
 
-## What this version is
+## Two ways it runs
 
-A working frontend with **no server yet**. Accounts, posts, comments, stories,
-photos, videos and settings are saved in the visitor's own browser. Nothing is
-shared between people or devices. The app says so on screen, and the sample people
-and posts are marked as samples.
+The settings it is built with decide which one you get.
 
-It must not be presented to the public as a live community until a backend is
-connected.
+| Settings                               | What happens                                                            |
+| -------------------------------------- | ----------------------------------------------------------------------- |
+| `NEXT_PUBLIC_SUPABASE_*` filled in     | **Connected.** Accounts, posts, stories and files live in Supabase and are shared between people. |
+| Both left empty                        | **Local preview.** Everything stays in the visitor's browser, with sample data. The app says so on screen. |
+
+`.env.production` holds the connected settings, so `npm run build` makes the
+connected app. `npm run dev` reads no settings file of its own, so it runs the local
+preview unless you add `.env.local`.
+
+| Setting                                | Meaning                                                      |
+| -------------------------------------- | ------------------------------------------------------------ |
+| `NEXT_PUBLIC_SUPABASE_URL`             | The project address                                          |
+| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | The publishable key. **Never** a secret or service_role key. |
+| `NEXT_PUBLIC_RELLO_EMAIL_SIGNIN`       | `on` to offer email and password accounts. Default off.      |
 
 ## Run it
 
@@ -24,19 +33,26 @@ npm ci
 npm run dev        # http://localhost:3000
 ```
 
-| Command            | What it does                                              |
-| ------------------ | --------------------------------------------------------- |
-| `npm run check`    | Lint, type check, unit tests and production build         |
-| `npm run test:e2e` | Production build, then browser tests (phone and desktop)  |
-| `npm run build`    | Production build                                          |
-| `npm start`        | Serve the production build                                |
+| Command                  | What it does                                                    |
+| ------------------------ | --------------------------------------------------------------- |
+| `npm run check`          | Lint, type check, unit tests and production build               |
+| `npm run test:e2e`       | Browser tests of the local preview (phone and desktop)          |
+| `npm run test:connected` | Browser tests of the connected app against a database stand-in  |
+| `npm run build`          | Production build                                                |
+| `npm start`              | Serve the production build                                      |
 
 Browser tests use Playwright's Chromium. If it is not installed on your machine,
 run `npx playwright install chromium` once.
 
+Neither test command touches the live database. `test:connected` needs a Postgres
+server (15 or newer) that it may create and drop a database on. Point it there with
+`PGHOST`, `PGPORT`, `PGUSER` and `PGPASSWORD`. It runs the SQL in `supabase/` for
+real; sign-in and file storage are imitated (`e2e/connected/server.mjs`), so it does
+not replace a check on the hosted service.
+
 ## What works
 
-- Sign up, sign in, sign out, change password and delete account, with form checks.
+- Sign in with Google (and with email, when switched on). Sign out and delete account.
 - Posts: write, add a photo or video, preview, publish, edit and delete.
 - Home feed (newest first), category filters, and search for posts, people and places.
 - Like, bookmark, repost, comment and report.
@@ -45,52 +61,58 @@ run `npx playwright install chromium` once.
 - Settings for location, privacy and notifications.
 - Phone and desktop layouts, installable as an app, with an offline page.
 
-## What needs the backend
+Not built: push or email alerts, and a moderator screen. The owner reviews reports
+in the Supabase dashboard: see [`supabase/MODERATION.md`](supabase/MODERATION.md).
 
-| Feature                  | Today                                                    |
-| ------------------------ | -------------------------------------------------------- |
-| Sharing between people   | Data stays in one browser                                |
-| Google sign-in           | The button explains that it is not available             |
-| Password reset by email  | Not available                                            |
-| Email address checks     | Format only; no confirmation email                       |
-| Reports                  | Saved on the device; nobody receives them                |
-| Moderation and blocking  | Not built                                                |
-| Push or email alerts     | Not available; notifications show inside the app         |
+## The database
+
+Run these once each, in this order, in the Supabase SQL editor:
+
+1. `supabase/schema.sql`
+2. `supabase/photos.sql`
+3. `supabase/upgrade.sql`
+
+An existing RELLO project that already has the first two only needs the third.
+`upgrade.sql` runs as a single transaction, only adds to what is there, and keeps
+the earlier version of RELLO working. Do not run the older `safety.sql` as well:
+its rules are included.
+
+Every rule is enforced in the database (row level security, column permissions,
+constraints and storage policies). The checks in the app are only there to give
+quick, clear messages.
+
+### Settings in the Supabase dashboard
+
+- **Authentication → URL Configuration:** allow `https://YOUR-SITE/auth/callback`
+  and `https://YOUR-SITE/reset-password`.
+- **Authentication → Providers:** Google on.
+- **Before switching email accounts on:** set up an email-sending (SMTP) service.
+  Supabase's built-in sender only emails members of your own organisation. Then turn
+  on the Email provider and set `NEXT_PUBLIC_RELLO_EMAIL_SIGNIN=on`.
 
 ## How the code is organised
 
 ```
 src/
-  app/         routes (Next.js App Router)
-  components/  shared interface pieces and page layout
-  features/    one folder per area: auth, posts, stories, profile, settings, …
-  data/        types, the repository interface and the browser implementation
-  lib/         validation, limits, categories, dates
-tests/         unit tests for the data rules
-e2e/           browser tests
+  app/          routes (Next.js App Router)
+  components/   shared interface pieces and page layout
+  features/     one folder per area: auth, posts, stories, profile, settings, …
+  data/         types, the repository interface, and its two implementations
+    local/      the browser preview
+    supabase/   the connected app
+  lib/          validation, limits, categories, dates
+supabase/       database scripts and the moderation guide
+tests/          unit tests
+e2e/            browser tests (connected/ needs Postgres)
 ```
 
-### The data layer
+Screens never talk to storage or the server. They call the `RelloRepository`
+interface in `src/data/repository.ts` through the hooks in `src/data/hooks.ts`.
+Lint stops screens from importing either implementation.
 
-Screens never touch storage. They call the `RelloRepository` interface in
-`src/data/repository.ts` through the hooks in `src/data/hooks.ts`. Lint stops
-screens from importing `src/data/local/*`.
-
-To connect Supabase:
-
-1. Write `SupabaseRepository implements RelloRepository`.
-2. Return it from `createRepository()` in `src/data/index.ts`.
-3. Set `info.shared` to `true`.
-4. Rewrite the on-screen preview notes, the Privacy policy and the Terms.
-5. Remove the demo account and sample data.
-
-Permission checks in the browser version show how the app should behave. They are
-**not** security. With a real backend every rule must be enforced by the database
-(row level security) and storage policies. Only the Supabase publishable key may
-ever appear in frontend code.
-
-The SQL files in `supabase/` were written for the earlier version of RELLO. They
-do not match these types and need to be redesigned before use.
+Photos are redrawn on the person's own device before upload, which removes hidden
+details such as where they were taken. The same details are blanked in MP4 and MOV
+videos. GIF and WebM files are uploaded unchanged.
 
 ## Hosting
 

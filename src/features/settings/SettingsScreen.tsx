@@ -24,10 +24,13 @@ import { useToast } from '@/components/ui/Toast'
 import { useRepository } from '@/data/hooks'
 import { RequireAccount } from '@/features/auth/RequireAccount'
 import { useSignOut } from '@/features/auth/useSignOut'
+import { IS_SHARED } from '@/lib/backend'
 
 const rowClass = 'flex min-h-14 w-full items-center gap-4 px-4 text-left font-medium hover:bg-black/[0.03]'
 
-function Group({ title, rows }: { title: string; rows: Array<[string, string, LucideIcon]> }) {
+type Row = [href: string, label: string, icon: LucideIcon]
+
+function Group({ title, rows }: { title: string; rows: Row[] }) {
   return (
     <section aria-label={title}>
       <h2 className="mb-2 text-lg font-bold">{title}</h2>
@@ -67,7 +70,9 @@ export function SettingsScreen() {
               title="Account"
               rows={[
                 ['/settings/profile', 'Edit profile', UserRound],
-                ['/settings/password', 'Change password', KeyRound],
+                ...(viewer.hasPassword || viewer.isDemo
+                  ? [['/settings/password', 'Change password', KeyRound] as Row]
+                  : []),
                 ['/settings/location', 'Location settings', MapPin],
               ]}
             />
@@ -92,10 +97,12 @@ export function SettingsScreen() {
                 <LogOut className="size-5" aria-hidden="true" />
                 Sign out
               </button>
-              <button type="button" className={rowClass} onClick={() => setResetting(true)}>
-                <RotateCcw className="size-5" aria-hidden="true" />
-                Reset this preview
-              </button>
+              {!IS_SHARED && (
+                <button type="button" className={rowClass} onClick={() => setResetting(true)}>
+                  <RotateCcw className="size-5" aria-hidden="true" />
+                  Reset this preview
+                </button>
+              )}
             </div>
             <ConfirmDialog
               open={resetting}

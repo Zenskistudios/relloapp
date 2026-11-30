@@ -5,6 +5,7 @@ import { Notice } from '@/components/ui/States'
 import { useToast } from '@/components/ui/Toast'
 import type { Settings } from '@/data/types'
 import { useAction } from '@/features/auth/useAction'
+import { IS_SHARED } from '@/lib/backend'
 
 const OPTIONS: Array<[keyof Settings['notifications'], string, string]> = [
   ['likes', 'Likes', 'When someone likes your post'],
@@ -36,7 +37,8 @@ export function NotificationSettings({ settings }: { settings: Settings }) {
         ))}
       </div>
       <Notice>
-        Phone and email alerts are not available yet. They need the server, which is not connected.
+        Phone and email alerts are not available yet.
+        {!IS_SHARED && ' They need the server, which is not connected.'}
       </Notice>
     </div>
   )
