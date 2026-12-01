@@ -39,7 +39,7 @@ test('sign up, stay signed in, sign out and sign back in', async ({ page }) => {
   await page.reload()
   await page.goto('/profile')
   await expect(page.getByRole('heading', { name: person.displayName })).toBeVisible()
-  await expect(page).toHaveURL(/\/u\/ngozi$/)
+  await expect(page).toHaveURL(/\/u\?name=ngozi$/)
 
   await page.goto('/settings')
   await page.getByRole('button', { name: 'Sign out' }).click()
@@ -74,11 +74,11 @@ test('Google sign-in says honestly that it is not available', async ({ page }) =
 })
 
 test('a visitor who taps like signs in and comes back', async ({ page }) => {
-  await page.goto('/post/sample-post-2')
+  await page.goto('/post?id=sample-post-2')
   await page.getByRole('button', { name: /^Like,/ }).click()
-  await expect(page).toHaveURL(/\/signin\?next=%2Fpost%2Fsample-post-2/)
+  await expect(page).toHaveURL(/\/signin\?next=%2Fpost%3Fid%3Dsample-post-2/)
   await page.getByRole('button', { name: 'Try the demo account' }).click()
-  await expect(page).toHaveURL(/\/post\/sample-post-2$/)
+  await expect(page).toHaveURL(/\/post\?id=sample-post-2$/)
 })
 
 test('the return address cannot lead to another website', async ({ page }) => {
@@ -139,6 +139,6 @@ test('delete an account', async ({ page }) => {
   await dialog.getByLabel('Your password', { exact: true }).fill(person.password)
   await dialog.getByRole('button', { name: 'Delete my account' }).click()
   await page.waitForURL('**/home')
-  await page.goto('/u/ngozi')
+  await page.goto('/u?name=ngozi')
   await expect(page.getByRole('heading', { name: 'No one by that name' })).toBeVisible()
 })

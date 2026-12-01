@@ -6,6 +6,7 @@ import { ErrorState, Loading, Notice } from '@/components/ui/States'
 import { useQuery } from '@/data/hooks'
 import type { Viewer } from '@/data/types'
 import { RequireAccount } from '@/features/auth/RequireAccount'
+import { postHref } from '@/lib/navigation'
 import { PostForm } from './PostForm'
 import { PostNotFound } from './PostScreen'
 
@@ -36,7 +37,7 @@ function EditExisting({ id, viewer }: { id: string; viewer: Viewer }) {
   if (editing.authorId !== viewer.user.id) {
     return (
       <>
-        <PageHeader title="Edit post" back={`/post/${id}`} />
+        <PageHeader title="Edit post" back={postHref(id)} />
         <Notice tone="error">You can only edit your own posts.</Notice>
       </>
     )

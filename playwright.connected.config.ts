@@ -24,6 +24,6 @@ export default defineConfig({
       url: 'http://127.0.0.1:4410/ready',
       reuseExistingServer: false,
     },
-    { command: `npx next start -p ${PORT}`, url: `http://localhost:${PORT}`, reuseExistingServer: false },
+    { command: `npx wrangler dev --port ${PORT}`, url: `http://localhost:${PORT}`, reuseExistingServer: false },
   ],
 })

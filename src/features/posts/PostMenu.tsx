@@ -9,7 +9,7 @@ import { ConfirmDialog, Dialog } from '@/components/ui/Dialog'
 import { useToast } from '@/components/ui/Toast'
 import { useRepository, useViewer } from '@/data/hooks'
 import type { PostView } from '@/data/types'
-import { postHref, profileHref, signInHref } from '@/lib/navigation'
+import { editPostHref, postHref, profileHref, signInHref } from '@/lib/navigation'
 import { ReportDialog } from './ReportDialog'
 
 const itemClass =
@@ -19,7 +19,8 @@ export function PostMenu({ post }: { post: PostView }) {
   const [open, setOpen] = useState<'menu' | 'delete' | 'report' | null>(null)
   const repository = useRepository()
   const viewer = useViewer().data
-  const pathname = usePathname()
+  // The post screen shows one post only.
+  const onPostScreen = usePathname() === '/post'
   const router = useRouter()
   const toast = useToast()
   const close = () => setOpen(null)
@@ -37,7 +38,7 @@ export function PostMenu({ post }: { post: PostView }) {
 
       <Dialog open={open === 'menu'} onClose={close} title="Post options">
         <ul>
-          {pathname !== postHref(post.id) && (
+          {!onPostScreen && (
             <li>
               <Link href={postHref(post.id)} className={itemClass}>
                 <SquareArrowOutUpRight className="size-5" aria-hidden="true" />
@@ -54,7 +55,7 @@ export function PostMenu({ post }: { post: PostView }) {
           {post.viewer.isAuthor ? (
             <>
               <li>
-                <Link href={`${postHref(post.id)}/edit`} className={itemClass}>
+                <Link href={editPostHref(post.id)} className={itemClass}>
                   <Pencil className="size-5" aria-hidden="true" />
                   Edit post
                 </Link>
@@ -93,7 +94,7 @@ export function PostMenu({ post }: { post: PostView }) {
           await repository!.deletePost(post.id)
           toast('Post deleted.')
           // The post's own page has nothing left to show.
-          if (pathname === postHref(post.id)) router.replace('/home')
+          if (onPostScreen) router.replace('/home')
         }}
       >
         The post and its comments will be removed. This cannot be undone.

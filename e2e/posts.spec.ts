@@ -33,7 +33,7 @@ test('write, attach a photo, preview, publish and find it after a reload', async
   await expect(page.getByRole('textbox', { name: /What's happening/ })).toHaveValue('One side is closed today.')
   await page.getByRole('button', { name: 'Preview' }).click()
   await page.getByRole('button', { name: 'Publish post' }).click()
-  await page.waitForURL('**/post/**')
+  await page.waitForURL(/\/post\?id=/)
 
   await page.goto('/home')
   const first = page.getByRole('article').first()
@@ -75,12 +75,12 @@ test('edit and delete your own post', async ({ page }) => {
   const path = await createPost(page)
   await page.getByRole('button', { name: 'Post options' }).click()
   await page.getByRole('link', { name: 'Edit post' }).click()
-  await page.waitForURL('**/edit')
+  await page.waitForURL(/\/post\/edit\?id=/)
   await expect(page.getByRole('textbox', { name: 'Headline (optional)' })).toHaveValue('Burst pipe on Herbert Macaulay Way')
   await page.getByRole('textbox', { name: 'Headline (optional)' }).fill('Pipe repaired')
   await page.getByText('Community Notice', { exact: true }).first().click()
   await page.getByRole('button', { name: 'Save changes' }).click()
-  await expect(page).toHaveURL(new RegExp(`${path}$`))
+  await expect(page).toHaveURL(path)
   await expect(page.getByRole('heading', { name: 'Pipe repaired' })).toBeVisible()
   await expect(card(page, 'Pipe repaired').getByText('Edited', { exact: false }).first()).toBeVisible()
   await expect(card(page, 'Pipe repaired').getByTitle('Community Notice')).toBeVisible()
@@ -96,11 +96,11 @@ test('edit and delete your own post', async ({ page }) => {
 
 test('someone else’s post cannot be edited or deleted', async ({ page }) => {
   await signUp(page)
-  await page.goto('/post/sample-post-1')
+  await page.goto('/post?id=sample-post-1')
   await page.getByRole('button', { name: 'Post options' }).click()
   await expect(page.getByRole('button', { name: 'Report post' })).toBeVisible()
   await expect(page.getByRole('link', { name: 'Edit post' })).toHaveCount(0)
-  await page.goto('/post/sample-post-1/edit')
+  await page.goto('/post/edit?id=sample-post-1')
   await expect(page.getByText('You can only edit your own posts.')).toBeVisible()
 })
 
@@ -119,7 +119,7 @@ test('the home feed filters by category', async ({ page }) => {
 
 test('an empty category explains itself', async ({ page }) => {
   await useDemo(page)
-  await page.goto('/post/sample-post-9')
+  await page.goto('/post?id=sample-post-9')
   await page.getByRole('button', { name: 'Post options' }).click()
   await page.getByRole('button', { name: 'Delete post' }).click()
   await page.getByRole('dialog').getByRole('button', { name: 'Delete post' }).click()
@@ -165,12 +165,12 @@ test('bookmark, search bookmarks and remove', async ({ page }) => {
 
 test('repost shows on your profile and can be undone', async ({ page }) => {
   await signUp(page)
-  await page.goto('/post/sample-post-4')
+  await page.goto('/post?id=sample-post-4')
   const repost = page.getByRole('button', { name: /^Repost,/ })
   await repost.click()
   await expect(repost).toHaveAttribute('aria-pressed', 'true')
   await expect(page.getByText('Reposted to your profile.')).toBeVisible()
-  await page.goto('/u/ngozi')
+  await page.goto('/u?name=ngozi')
   await expect(page.getByText('You reposted')).toBeVisible()
   await page.getByRole('button', { name: /^Repost,/ }).click()
   await expect(page.getByRole('heading', { name: 'No posts yet' })).toBeVisible()
@@ -187,7 +187,7 @@ test('comment, see it counted, delete it', async ({ page }) => {
   await signUp(page)
   await page.goto('/home')
   await card(page, 'Free reading club on Saturday').getByRole('link', { name: /^Comments,/ }).click()
-  await page.waitForURL('**/post/sample-post-4#comments')
+  await page.waitForURL(/\/post\?id=sample-post-4#comments$/)
   await expect(page.getByRole('heading', { name: 'Comments (1)' })).toBeVisible()
   await page.getByRole('button', { name: 'Post comment' }).click()
   await expect(page.getByText('Write a comment first.')).toBeVisible()
@@ -204,7 +204,7 @@ test('comment, see it counted, delete it', async ({ page }) => {
 
 test('report a post once', async ({ page }) => {
   await signUp(page)
-  await page.goto('/post/sample-post-2')
+  await page.goto('/post?id=sample-post-2')
   const open = async () => {
     await page.getByRole('button', { name: 'Post options' }).click()
     await page.getByRole('button', { name: 'Report post' }).click()
@@ -228,9 +228,9 @@ test('report a post once', async ({ page }) => {
 
 test('a change in one tab shows in another', async ({ context, page }) => {
   await useDemo(page)
-  await page.goto('/post/sample-post-2')
+  await page.goto('/post?id=sample-post-2')
   const second = await context.newPage()
-  await second.goto('/post/sample-post-2')
+  await second.goto('/post?id=sample-post-2')
   await expect(second.getByRole('heading', { name: 'Comments (1)' })).toBeVisible()
   await page.getByRole('textbox', { name: 'Add a comment' }).fill('From the first tab')
   await page.getByRole('button', { name: 'Post comment' }).click()

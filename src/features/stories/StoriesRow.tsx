@@ -6,9 +6,8 @@ import { Avatar } from '@/components/ui/Media'
 import { useQuery, useViewer } from '@/data/hooks'
 import type { StoryGroup } from '@/data/types'
 import { cn } from '@/lib/cn'
+import { storyHref } from '@/lib/navigation'
 import { shortAge } from '@/lib/time'
-
-export const storyHref = (userId: string) => `/stories/${encodeURIComponent(userId)}`
 
 /** The ring says whether there is anything you have not watched. */
 export const ringClass = (group: StoryGroup) =>

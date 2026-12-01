@@ -14,8 +14,8 @@ export interface NavItem {
   href: string
   label: string
   icon: LucideIcon
-  /** Which addresses light this item up. */
-  match: (pathname: string, username: string | null) => boolean
+  /** Which addresses light this item up. `shown` is the profile being looked at. */
+  match: (pathname: string, username: string | null, shown: string | null) => boolean
 }
 
 const under = (base: string) => (pathname: string) =>
@@ -29,8 +29,8 @@ const profile: NavItem = {
   href: '/profile',
   label: 'Profile',
   icon: User,
-  match: (pathname, username) =>
-    pathname === '/profile' || (username !== null && pathname === `/u/${username}`),
+  match: (pathname, username, shown) =>
+    pathname === '/profile' || (pathname === '/u' && username !== null && shown === username),
 }
 
 export const BOTTOM_NAV: NavItem[] = [home, explore, create, stories, profile]

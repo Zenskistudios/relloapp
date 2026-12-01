@@ -11,7 +11,8 @@ import { EmptyState, ErrorState, Loading } from '@/components/ui/States'
 import { useQuery, useRepository } from '@/data/hooks'
 import { categoryOf } from '@/lib/categories'
 import { expiresIn, timeAgo } from '@/lib/time'
-import { ringClass, storyHref } from './StoriesRow'
+import { storyHref } from '@/lib/navigation'
+import { ringClass } from './StoriesRow'
 
 export function StoriesScreen() {
   const repository = useRepository()
@@ -57,7 +58,7 @@ export function StoriesScreen() {
                 {mine.stories.map((story, index) => (
                   <li key={story.id} className="flex items-center gap-3 py-2.5">
                     <Link
-                      href={`${storyHref(mine.author.id)}?story=${encodeURIComponent(story.id)}`}
+                      href={`${storyHref(mine.author.id)}&story=${encodeURIComponent(story.id)}`}
                       className="flex min-h-11 min-w-0 flex-1 items-center gap-3"
                     >
                       <span

@@ -1,6 +1,8 @@
 node_modules/
 .next/
 out/
+dist/
+.wrangler/
 coverage/
 *.tsbuildinfo
 next-env.d.ts

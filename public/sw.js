@@ -2,10 +2,17 @@
 const CACHE = 'rello-v1'
 const OFFLINE = '/offline.html'
 
+// Some hosts redirect "offline.html" to "offline". A browser refuses a redirected
+// answer for a page, so a plain copy is saved.
+async function saveOfflinePage() {
+  const response = await fetch(OFFLINE, { cache: 'reload' })
+  if (!response.ok) throw new Error('The offline page is missing.')
+  const copy = new Response(await response.blob(), { headers: response.headers })
+  await (await caches.open(CACHE)).put(OFFLINE, copy)
+}
+
 self.addEventListener('install', (event) => {
-  event.waitUntil(
-    caches.open(CACHE).then((cache) => cache.add(OFFLINE)).then(() => self.skipWaiting()),
-  )
+  event.waitUntil(saveOfflinePage().then(() => self.skipWaiting()))
 })
 
 self.addEventListener('activate', (event) => {

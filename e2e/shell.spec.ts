@@ -1,8 +1,8 @@
 import AxeBuilder from '@axe-core/playwright'
 import { expect, signUp, test, useDemo } from './helpers'
 
-const OPEN = ['/', '/signup', '/signin', '/privacy', '/terms', '/contact', '/home', '/explore', '/stories', '/post/sample-post-1', '/u/chinedu']
-const MEMBER = ['/home', '/explore', '/create', '/bookmarks', '/notifications', '/stories', '/stories/new', '/u/adaeze', '/u/adaeze?tab=about', '/post/sample-post-1', '/settings', '/settings/profile', '/settings/password', '/settings/location', '/settings/privacy', '/settings/notifications', '/settings/report']
+const OPEN = ['/', '/signup', '/signin', '/privacy', '/terms', '/contact', '/home', '/explore', '/stories', '/post?id=sample-post-1', '/u?name=chinedu']
+const MEMBER = ['/home', '/explore', '/create', '/bookmarks', '/notifications', '/stories', '/stories/new', '/u?name=adaeze', '/u?name=adaeze&tab=about', '/post?id=sample-post-1', '/settings', '/settings/profile', '/settings/password', '/settings/location', '/settings/privacy', '/settings/notifications', '/settings/report']
 
 test('the landing page leads into the app', async ({ page }) => {
   await page.goto('/')
@@ -24,8 +24,8 @@ test('the main navigation reaches every section', async ({ page, isMobile }) => 
   await useDemo(page)
   const nav = page.getByRole('navigation', { name: 'Main' })
   const sections: Array<[string, RegExp]> = isMobile
-    ? [['Explore', /\/explore$/], ['Create', /\/create$/], ['Stories', /\/stories$/], ['Profile', /\/u\/adaeze$/], ['Home', /\/home$/]]
-    : [['Explore', /\/explore$/], ['Stories', /\/stories$/], ['Bookmarks', /\/bookmarks$/], ['Notifications', /\/notifications$/], ['Profile', /\/u\/adaeze$/], ['Settings', /\/settings$/], ['Home', /\/home$/]]
+    ? [['Explore', /\/explore$/], ['Create', /\/create$/], ['Stories', /\/stories$/], ['Profile', /\/u\?name=adaeze$/], ['Home', /\/home$/]]
+    : [['Explore', /\/explore$/], ['Stories', /\/stories$/], ['Bookmarks', /\/bookmarks$/], ['Notifications', /\/notifications$/], ['Profile', /\/u\?name=adaeze$/], ['Settings', /\/settings$/], ['Home', /\/home$/]]
   await expect(nav).toHaveCount(1)
   for (const [name, url] of sections) {
     const link = nav.getByRole('link', { name: new RegExp(`^${name}`) })
@@ -68,7 +68,7 @@ test('closing a dialog returns focus to what opened it', async ({ page }) => {
   await page.keyboard.press('Escape')
   await expect(reset).toBeFocused()
 
-  await page.goto('/post/sample-post-2')
+  await page.goto('/post?id=sample-post-2')
   const options = page.getByRole('button', { name: 'Post options' })
   await options.click()
   await page.getByRole('button', { name: 'Report post' }).click()
@@ -144,7 +144,7 @@ for (const [who, paths] of [['a visitor', OPEN], ['a member', MEMBER]] as const)
 }
 
 test('the open story screen is accessible too', async ({ page }) => {
-  await page.goto('/stories/sample-chinedu')
+  await page.goto('/stories/view?user=sample-chinedu')
   await page.getByRole('button', { name: 'Pause' }).click()
   const result = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa']).analyze()
   expect(result.violations.map((v) => `${v.id}: ${v.nodes[0]?.target}`)).toEqual([])
@@ -176,4 +176,19 @@ test('with no connection a friendly page appears', async ({ context, page, probl
   problems.length = 0 // Losing the connection is reported by the browser.
   await page.goto('/explore')
   await expect(page.getByRole('heading', { name: 'Explore' })).toBeVisible()
+})
+
+test('links shared from the earlier version still open', async ({ page, problems }) => {
+  await useDemo(page)
+  for (const [old, now] of [
+    ['/post/sample-post-1', /\/post\?id=sample-post-1$/],
+    ['/profile/ngozi', /\/u\?name=ngozi$/],
+    ['/login', /\/signin$/],
+  ] as const) {
+    await page.goto(old)
+    await expect(page).toHaveURL(now)
+  }
+  // The page that forwards them answers "404", which the browser reports.
+  expect(problems.filter((p) => !p.includes('404'))).toEqual([])
+  problems.length = 0
 })

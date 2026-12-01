@@ -24,14 +24,16 @@ export function RequireAccount({
   if (viewer.loading) return <Loading />
   if (viewer.error) return <ErrorState error={viewer.error} retry={viewer.reload} />
   if (!viewer.data) {
+    // Only reached in the browser, once we know nobody is signed in.
+    const here = pathname + window.location.search
     return (
       <EmptyState
         icon={LockKeyhole}
         title={`Sign in to ${reason}`}
         action={
           <>
-            <ButtonLink href={signInHref(pathname)}>Sign in</ButtonLink>
-            <ButtonLink href={signUpHref(pathname)} variant="outline">
+            <ButtonLink href={signInHref(here)}>Sign in</ButtonLink>
+            <ButtonLink href={signUpHref(here)} variant="outline">
               Join RELLO
             </ButtonLink>
           </>

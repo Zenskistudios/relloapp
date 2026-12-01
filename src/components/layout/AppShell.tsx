@@ -2,8 +2,8 @@
 
 import { CirclePlus } from 'lucide-react'
 import Link from 'next/link'
-import { usePathname } from 'next/navigation'
-import type { ReactNode } from 'react'
+import { usePathname, useSearchParams } from 'next/navigation'
+import { Suspense, type ReactNode } from 'react'
 import { ButtonLink } from '@/components/ui/Button'
 import { Avatar } from '@/components/ui/Media'
 import { Notice } from '@/components/ui/States'
@@ -15,7 +15,22 @@ import { cn } from '@/lib/cn'
 import { profileHref } from '@/lib/navigation'
 import { BOTTOM_NAV, SIDEBAR_NAV } from './navigation'
 
-function Sidebar() {
+type Children = (shownProfile: string | null) => ReactNode
+
+function ReadShownProfile({ children }: { children: Children }) {
+  return children(useSearchParams().get('name'))
+}
+
+/** Which profile the address names. The menu is drawn straight away, then updated. */
+function WithShownProfile({ children }: { children: Children }) {
+  return (
+    <Suspense fallback={children(null)}>
+      <ReadShownProfile>{children}</ReadShownProfile>
+    </Suspense>
+  )
+}
+
+function Sidebar({ shownProfile }: { shownProfile: string | null }) {
   const pathname = usePathname()
   const viewer = useViewer()
   const unread = useUnreadCount()
@@ -27,7 +42,7 @@ function Sidebar() {
       <nav aria-label="Main" className="mt-5">
         <ul className="space-y-1">
           {SIDEBAR_NAV.map(({ href, label, icon: Icon, match }) => {
-            const active = match(pathname, user?.username ?? null)
+            const active = match(pathname, user?.username ?? null, shownProfile)
             return (
               <li key={href}>
                 <Link
@@ -131,7 +146,7 @@ function Aside() {
   )
 }
 
-function BottomNav() {
+function BottomNav({ shownProfile }: { shownProfile: string | null }) {
   const pathname = usePathname()
   const username = useViewer().data?.user.username ?? null
   return (
@@ -141,7 +156,7 @@ function BottomNav() {
     >
       <ul className="mx-auto flex max-w-xl">
         {BOTTOM_NAV.map(({ href, label, icon: Icon, match }) => {
-          const active = match(pathname, username)
+          const active = match(pathname, username, shownProfile)
           const isCreate = href === '/create'
           return (
             <li key={href} className="flex-1">
@@ -191,13 +206,13 @@ export function AppShell({ children }: { children: ReactNode }) {
       >
         Skip to content
       </a>
-      <Sidebar />
+      <WithShownProfile>{(name) => <Sidebar shownProfile={name} />}</WithShownProfile>
       <main id="content" className="w-full max-w-[40rem] min-w-0 px-4 pb-28 lg:px-8 lg:pb-12">
         <StorageWarning />
         {children}
       </main>
       <Aside />
-      <BottomNav />
+      <WithShownProfile>{(name) => <BottomNav shownProfile={name} />}</WithShownProfile>
     </div>
   )
 }

@@ -37,7 +37,7 @@ test('edit profile: checks, photos, new username, and it all shows', async ({ pa
   await files.nth(1).setInputFiles({ name: 'me.png', mimeType: 'image/png', buffer: PNG })
   await page.getByRole('button', { name: 'Save profile' }).click()
 
-  await expect(page).toHaveURL(/\/u\/ngozi_b$/)
+  await expect(page).toHaveURL(/\/u\?name=ngozi_b$/)
   await page.reload()
   await expect(page.getByRole('heading', { name: 'Ngozi B.' })).toBeVisible()
   await expect(page.getByText('Reporting from Surulere.')).toBeVisible()
@@ -45,14 +45,14 @@ test('edit profile: checks, photos, new username, and it all shows', async ({ pa
   await expect.poll(() => page.locator('main img[src^="blob:"]').count()).toBeGreaterThanOrEqual(3)
   await expect(card(page, 'Burst pipe on Herbert Macaulay Way')).toContainText('Ngozi B.')
 
-  await page.goto('/u/ngozi')
+  await page.goto('/u?name=ngozi')
   await expect(page.getByRole('heading', { name: 'No one by that name' })).toBeVisible()
 
   await page.goto('/settings/profile')
   await page.getByRole('button', { name: 'Remove cover photo' }).click()
   await page.getByRole('button', { name: 'Remove profile photo' }).click()
   await page.getByRole('button', { name: 'Save profile' }).click()
-  await expect(page).toHaveURL(/\/u\/ngozi_b$/)
+  await expect(page).toHaveURL(/\/u\?name=ngozi_b$/)
   await expect(page.getByRole('heading', { name: 'Ngozi B.' })).toBeVisible()
   await expect(page.locator('main img[src^="blob:"]')).toHaveCount(0)
 })
@@ -60,7 +60,7 @@ test('edit profile: checks, photos, new username, and it all shows', async ({ pa
 test('profile tabs work with pointer and keyboard, and bookmarks are private', async ({ page }) => {
   await useDemo(page)
   await page.goto('/profile')
-  await expect(page).toHaveURL(/\/u\/adaeze$/)
+  await expect(page).toHaveURL(/\/u\?name=adaeze$/)
   await expect(page.getByText('Sample profile — not a real person')).toBeVisible()
   await page.getByRole('tab', { name: 'About' }).click()
   await expect(page).toHaveURL(/tab=about/)
@@ -71,7 +71,7 @@ test('profile tabs work with pointer and keyboard, and bookmarks are private', a
   await page.keyboard.press('ArrowRight')
   await expect(page.getByRole('tab', { name: 'Bookmarks' })).toHaveAttribute('aria-selected', 'true')
 
-  await page.goto('/u/chinedu')
+  await page.goto('/u?name=chinedu')
   await expect(page.getByRole('tab')).toHaveText(['Posts', 'About'])
   await expect(page.getByRole('link', { name: 'Edit profile' })).toHaveCount(0)
   await expect(page.getByRole('button', { name: /follow/i })).toHaveCount(0)
@@ -96,9 +96,9 @@ test('privacy switches change what others see', async ({ page }) => {
   await page.goto('/settings/profile')
   await page.getByRole('combobox', { name: 'Location (optional)' }).selectOption('Surulere, Lagos')
   await page.getByRole('button', { name: 'Save profile' }).click()
-  await page.waitForURL('**/u/ngozi')
+  await page.waitForURL(/\/u\?name=ngozi$/)
   const path = await createPost(page)
-  await page.goto('/post/sample-post-4')
+  await page.goto('/post?id=sample-post-4')
   await page.getByRole('button', { name: /^Repost,/ }).click()
   await expect(page.getByRole('button', { name: /^Repost,/ })).toHaveAttribute('aria-pressed', 'true')
 
@@ -114,7 +114,7 @@ test('privacy switches change what others see', async ({ page }) => {
 
   await signOut(page)
   await signUp(page, other)
-  await page.goto('/u/ngozi')
+  await page.goto('/u?name=ngozi')
   await expect(page.getByRole('article')).toHaveCount(1)
   await expect(page.getByText('You reposted')).toHaveCount(0)
   await expect(page.getByText('Free reading club on Saturday')).toHaveCount(0)
@@ -146,7 +146,7 @@ test('notifications arrive, open the post, can be marked read and switched off',
   await page.getByRole('link', { name: /Notifications.*3 new/ }).first().click()
   await expect(page.getByRole('main').getByRole('listitem')).toHaveCount(3)
   await page.getByRole('link', { name: /commented on your post/ }).click()
-  await expect(page).toHaveURL(new RegExp(`${path}#comments$`))
+  await expect(page).toHaveURL(`${path}#comments`)
   await expect(page.getByText('Thanks for the heads up.')).toBeVisible()
 
   await page.goto('/notifications')

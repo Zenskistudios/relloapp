@@ -13,10 +13,10 @@ import type { Profile } from '@/data/types'
 import { PostCard } from '@/features/posts/PostCard'
 import { PostList } from '@/features/posts/PostList'
 import { setParams } from '@/features/posts/useCategoryParam'
-import { storyHref } from '@/features/stories/StoriesRow'
 import { IS_SHARED } from '@/lib/backend'
 import { cn } from '@/lib/cn'
 import { formatMonthYear } from '@/lib/time'
+import { storyHref } from '@/lib/navigation'
 
 type Tab = 'posts' | 'bookmarks' | 'about'
 const TAB_LABELS: Record<Tab, string> = { posts: 'Posts', bookmarks: 'Bookmarks', about: 'About' }

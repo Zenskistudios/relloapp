@@ -109,9 +109,9 @@ async function publish(page: Page, headline: string, photo?: Buffer) {
   await page.getByText('Traffic / Roads', { exact: true }).first().click()
   await page.getByRole('combobox', { name: 'Location (optional)' }).selectOption('Yaba, Lagos')
   await page.getByRole('button', { name: 'Publish post' }).click()
-  await page.waitForURL('**/post/**')
+  await page.waitForURL(/\/post\?id=/)
   await expect(page.getByRole('heading', { name: headline })).toBeVisible()
-  return new URL(page.url()).pathname
+  return new URL(page.url()).pathname + new URL(page.url()).search
 }
 
 /** The test picture with a hidden note in it, standing in for camera details. */
@@ -142,9 +142,9 @@ test('an empty board is honest and offers only the real ways in', async ({ page 
   await expect(page.getByText('Preview version')).toHaveCount(0)
   await page.goto('/explore')
   await expect(page.getByRole('main')).toBeVisible()
-  await page.goto('/post/not-a-real-post')
+  await page.goto('/post?id=not-a-real-post')
   await expect(page.getByRole('heading', { name: 'Post not found' })).toBeVisible()
-  await page.goto('/u/nobody')
+  await page.goto('/u?name=nobody')
   await expect(page.getByRole('heading', { name: 'No one by that name' })).toBeVisible()
 })
 
@@ -177,7 +177,7 @@ test('an unfinished sign-in says so', async ({ page }) => {
 test('email sign-up, taken names, wrong passwords and signing back in', async ({ page }) => {
   await signUp(page, ngozi)
   await page.goto('/profile')
-  await expect(page).toHaveURL(/\/u\/ngozi$/)
+  await expect(page).toHaveURL(/\/u\?name=ngozi$/)
   await page.goto('/settings')
   await page.getByRole('button', { name: 'Sign out' }).click()
   await page.waitForURL('**/home')
@@ -199,7 +199,7 @@ test('an address that must be confirmed finishes through the emailed link', asyn
   await page.goto(await mailedLink(page, 'ngozi@confirm.test'))
   await page.waitForURL('**/home')
   await page.goto('/profile')
-  await expect(page).toHaveURL(/\/u\/ngozi$/)
+  await expect(page).toHaveURL(/\/u\?name=ngozi$/)
 })
 
 test('a forgotten password can be replaced', async ({ page }) => {
@@ -252,7 +252,7 @@ test('a photo post is cleaned, shared, edited and deleted', async ({ page, brows
   await page.getByRole('link', { name: 'Edit post' }).click()
   await page.getByRole('textbox', { name: 'Headline (optional)' }).fill('Tanker moved')
   await page.getByRole('button', { name: 'Save changes' }).click()
-  await expect(page).toHaveURL(new RegExp(`${path}$`))
+  await expect(page).toHaveURL(path)
   await expect(card(page, 'Tanker moved').getByText('Edited', { exact: false }).first()).toBeVisible()
   await expect(card(page, 'Tanker moved').getByRole('img', { name: 'The scene' })).toBeVisible()
   expect(await storedFiles(page)).toEqual(files)
@@ -283,7 +283,7 @@ test('two people: likes, comments, reposts, bookmarks and notifications', async 
   await expect(second.getByRole('button', { name: /^Like,/ })).toHaveAccessibleName('Like, 1 like')
   await second.goto('/bookmarks')
   await expect(second.getByRole('article')).toHaveCount(1)
-  await second.goto('/u/emeka')
+  await second.goto('/u?name=emeka')
   await expect(second.getByText('You reposted')).toBeVisible()
 
   await page.goto('/home')
@@ -307,7 +307,7 @@ test('profile, privacy and location settings hold for other people', async ({ pa
   await page.getByRole('combobox', { name: 'Location (optional)' }).selectOption('Surulere, Lagos')
   await page.locator('input[type=file]').nth(1).setInputFiles({ name: 'me.png', mimeType: 'image/png', buffer: PNG })
   await page.getByRole('button', { name: 'Save profile' }).click()
-  await expect(page).toHaveURL(/\/u\/ngozi$/)
+  await expect(page).toHaveURL(/\/u\?name=ngozi$/)
   await expect(page.getByText('Reporting from Surulere.')).toBeVisible()
   await expect(page.locator('main img[src*="/storage/v1/object/public/media/"]').first()).toBeVisible()
   const path = await publish(page, 'Light is out')
@@ -324,11 +324,11 @@ test('profile, privacy and location settings hold for other people', async ({ pa
   await expect(page.getByText('Location saved.')).toBeVisible()
   await page.goto('/create')
   await expect(page.getByRole('combobox', { name: 'Location (optional)' })).toHaveValue('Lekki, Lagos')
-  await page.goto('/u/ngozi?tab=about')
+  await page.goto('/u?name=ngozi&tab=about')
   await expect(page.getByRole('main').getByText('Surulere, Lagos').first()).toBeVisible()
 
   const second = await another(browser, emeka)
-  await second.goto('/u/ngozi?tab=about')
+  await second.goto('/u?name=ngozi&tab=about')
   await expect(second.getByText('Not shared')).toBeVisible()
   await expect(second.getByText('Surulere, Lagos')).toHaveCount(0)
   await second.goto(path)

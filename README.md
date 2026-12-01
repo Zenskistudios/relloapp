@@ -38,8 +38,8 @@ npm run dev        # http://localhost:3000
 | `npm run check`          | Lint, type check, unit tests and production build               |
 | `npm run test:e2e`       | Browser tests of the local preview (phone and desktop)          |
 | `npm run test:connected` | Browser tests of the connected app against a database stand-in  |
-| `npm run build`          | Production build                                                |
-| `npm start`              | Serve the production build                                      |
+| `npm run build`          | Production build, written to `dist/`                            |
+| `npm start`              | Serve `dist/` the way Cloudflare does, at localhost:3000        |
 
 Browser tests use Playwright's Chromium. If it is not installed on your machine,
 run `npx playwright install chromium` once.
@@ -116,10 +116,18 @@ videos. GIF and WebM files are uploaded unchanged.
 
 ## Hosting
 
-This is a Next.js server application. The earlier Vite version was a set of static
-files, so the hosting settings for it will not work here. Change the Cloudflare
-(or other host) build settings to support Next.js **before** merging this into
-`main`.
+`npm run build` turns the whole app into plain files in `dist/`. No server runs: the
+browser talks to Supabase directly, and the database rules decide what is allowed.
+
+- **Cloudflare** publishes `dist/` using `wrangler.jsonc`. A push to `main` builds and
+  releases the site. Response headers are in `public/_headers`.
+- Any other host of static files needs `npm run build` as its build command, `dist` as
+  its output folder, and `404.html` as the page for unknown addresses.
+
+Because there is no server, what a page is about goes after the `?`, as in
+`/post?id=…` and `/u?name=…`. Links from the earlier version (`/post/…`,
+`/profile/…`, `/login`) are forwarded by the "page not found" screen
+(`oldAddress` in `src/lib/navigation.ts`).
 
 ## Credits
 

@@ -62,7 +62,7 @@ test('move with buttons and keys, and close', async ({ page }) => {
 
 test('stories advance on their own, pause stops them, and the end closes', async ({ page }) => {
   await page.clock.install()
-  await page.goto('/stories/sample-chioma')
+  await page.goto('/stories/view?user=sample-chioma')
   const shown = page.locator(stage)
   await expect(shown).toContainText('Chairs are set')
   await page.getByRole('button', { name: 'Pause' }).click()
@@ -77,7 +77,7 @@ test('stories advance on their own, pause stops them, and the end closes', async
 
 test('after the last story the viewer closes', async ({ page }) => {
   await page.clock.install()
-  await page.goto('/stories/sample-chinedu')
+  await page.goto('/stories/view?user=sample-chinedu')
   await expect(page.locator(stage)).toBeVisible()
   for (let i = 0; i < 12; i++) await page.clock.runFor(2_000)
   await page.goto('/stories')
@@ -88,7 +88,7 @@ test('after the last story the viewer closes', async ({ page }) => {
 
 test('report someone’s story', async ({ page }) => {
   await useDemo(page)
-  await page.goto('/stories/sample-tunde')
+  await page.goto('/stories/view?user=sample-tunde')
   await page.getByRole('button', { name: 'Report' }).click()
   const dialog = page.getByRole('dialog', { name: 'Report story' })
   await dialog.getByRole('radio', { name: 'False or misleading information' }).check()
@@ -104,7 +104,7 @@ test('report someone’s story', async ({ page }) => {
 
 test('there is no reply box or messaging', async ({ page }) => {
   await useDemo(page)
-  await page.goto('/stories/sample-tunde')
+  await page.goto('/stories/view?user=sample-tunde')
   await expect(page.locator(stage)).toBeVisible()
   await expect(page.getByRole('textbox')).toHaveCount(0)
 })
@@ -126,13 +126,13 @@ test('an expired story is gone', async ({ page }) => {
   await page.reload()
   await expect(page.getByRole('heading', { name: 'From your community' })).toBeVisible()
   await expect(page.getByText('Short lived')).toHaveCount(0)
-  await page.goto(`/stories/${userId}`)
+  await page.goto(`/stories/view?user=${userId}`)
   await expect(page.getByRole('heading', { name: 'This story is no longer available' })).toBeVisible()
 })
 
 test('a story that expires while open goes away', async ({ page }) => {
   await page.clock.install()
-  await page.goto('/stories/sample-tunde')
+  await page.goto('/stories/view?user=sample-tunde')
   await expect(page.locator(stage)).toContainText('Still no light here.')
   await page.getByRole('button', { name: 'Pause' }).click()
   await page.clock.fastForward(22 * 3600_000)

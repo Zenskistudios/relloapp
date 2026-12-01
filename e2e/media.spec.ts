@@ -19,7 +19,7 @@ test('post a video and play it after a reload', async ({ page }) => {
   await expect(page.locator('figure video')).toBeVisible()
   await page.getByRole('textbox', { name: 'Describe it (optional)' }).fill('Flooded street')
   await page.getByRole('button', { name: 'Publish post' }).click()
-  await page.waitForURL('**/post/**')
+  await page.waitForURL(/\/post\?id=/)
   await page.reload()
 
   const video = card(page, 'Flood on the street').locator('video')
@@ -62,7 +62,7 @@ test('a video story plays, pauses, has a sound switch and moves on when it ends'
 
 test('holding a story or leaving the tab pauses it', async ({ page }) => {
   await page.clock.install()
-  await page.goto('/stories/sample-chioma')
+  await page.goto('/stories/view?user=sample-chioma')
   const shown = page.locator(stage)
   await expect(shown).toContainText('Chairs are set')
   await page.clock.runFor(1_000)
@@ -88,20 +88,20 @@ test('holding a story or leaving the tab pauses it', async ({ page }) => {
 })
 
 test('visitors are asked to sign in before commenting or reporting', async ({ page }) => {
-  await page.goto('/post/sample-post-1')
+  await page.goto('/post?id=sample-post-1')
   await expect(page.getByRole('textbox', { name: 'Add a comment' })).toHaveCount(0)
   await expect(page.getByText('Sign in to join the conversation.')).toBeVisible()
   await page.getByRole('button', { name: 'Post options' }).click()
   await page.getByRole('button', { name: 'Report post' }).click()
-  await expect(page).toHaveURL(/\/signin\?next=%2Fpost%2Fsample-post-1/)
+  await expect(page).toHaveURL(/\/signin\?next=%2Fpost%3Fid%3Dsample-post-1/)
   for (const name of [/^Repost,/, /^Bookmark$/]) {
-    await page.goto('/post/sample-post-1')
+    await page.goto('/post?id=sample-post-1')
     await page.getByRole('button', { name }).click()
     await expect(page).toHaveURL(/\/signin\?next=/)
   }
-  await page.goto('/stories/sample-tunde')
+  await page.goto('/stories/view?user=sample-tunde')
   await page.getByRole('button', { name: 'Report' }).click()
-  await expect(page).toHaveURL(/\/signin\?next=%2Fstories%2Fsample-tunde/)
+  await expect(page).toHaveURL(/\/signin\?next=%2Fstories%2Fview%3Fuser%3Dsample-tunde/)
 })
 
 test('the preview notice stays closed once closed', async ({ page }) => {

@@ -25,9 +25,8 @@ import type { StoryGroup, StoryView } from '@/data/types'
 import { ReportDialog } from '@/features/posts/ReportDialog'
 import { categoryOf } from '@/lib/categories'
 import { cn } from '@/lib/cn'
-import { profileHref, signInHref } from '@/lib/navigation'
+import { profileHref, signInHref, storyHref } from '@/lib/navigation'
 import { expiresIn, isExpired, timeAgo } from '@/lib/time'
-import { storyHref } from './StoriesRow'
 
 /** How long a story without video stays on screen. */
 export const STORY_SECONDS = 7

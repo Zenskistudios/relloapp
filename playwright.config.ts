@@ -18,9 +18,10 @@ export default defineConfig({
     { name: 'phone', use: { ...devices['Pixel 7'] } },
     { name: 'desktop', use: { ...devices['Desktop Chrome'], viewport: { width: 1440, height: 900 } } },
   ],
-  // Tests the built app. Run `npm run build` first (npm run test:e2e does both).
+  // Tests the built files, served as Cloudflare serves them (see wrangler.jsonc).
+  // Run `npm run build` first (npm run test:e2e does both).
   webServer: {
-    command: `npx next start -p ${PORT}`,
+    command: `npx wrangler dev --port ${PORT}`,
     url: `http://localhost:${PORT}`,
     reuseExistingServer: !process.env.CI,
   },

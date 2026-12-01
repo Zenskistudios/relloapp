@@ -71,7 +71,7 @@ export async function createPost(
   await page.getByRole('textbox', { name: /What's happening/ }).fill(body)
   await page.getByText(category, { exact: true }).first().click()
   await page.getByRole('button', { name: 'Publish post' }).click()
-  await page.waitForURL('**/post/**')
+  await page.waitForURL(/\/post\?id=/)
   await expect(page.getByRole('heading', { name: headline })).toBeVisible()
-  return new URL(page.url()).pathname
+  return new URL(page.url()).pathname + new URL(page.url()).search
 }

@@ -1,0 +1,12 @@
+// How Cloudflare publishes RELLO: the files made by "npm run build", nothing else.
+// The name must stay the same as the Worker in the Cloudflare dashboard.
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "relloapp",
+  "compatibility_date": "2026-11-01",
+  "observability": { "enabled": true },
+  "assets": {
+    "directory": "./dist",
+    "not_found_handling": "404-page"
+  }
+}
