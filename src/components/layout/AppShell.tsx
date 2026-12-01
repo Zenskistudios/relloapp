@@ -38,7 +38,7 @@ function Sidebar({ shownProfile }: { shownProfile: string | null }) {
 
   return (
     <div className="sticky top-0 hidden h-dvh w-60 shrink-0 flex-col overflow-y-auto border-r border-line px-4 py-5 lg:flex">
-      <Wordmark href="/home" className="px-3 text-3xl" />
+      <Wordmark href="/home" className="mx-3 h-9" />
       <nav aria-label="Main" className="mt-5">
         <ul className="space-y-1">
           {SIDEBAR_NAV.map(({ href, label, icon: Icon, match }) => {

@@ -22,7 +22,7 @@ export function AuthScreen({ title, children }: { title: string; children: React
         <X className="size-6" aria-hidden="true" />
       </Link>
       <div className="relative mx-auto w-full max-w-sm pt-6">
-        <Wordmark href="/" className="text-5xl" />
+        <Wordmark href="/" className="h-12" />
         <h1 className="mt-2 text-xl font-semibold">{title}</h1>
         <div className="mt-6">{children}</div>
       </div>

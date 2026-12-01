@@ -38,7 +38,7 @@ export function LandingScreen() {
   return (
     <div className="overflow-x-clip">
       <header className="mx-auto flex max-w-6xl items-center justify-between px-5 py-3 lg:py-5">
-        <Wordmark href="/" className="text-3xl" />
+        <Wordmark href="/" className="h-9" />
         <nav aria-label="Main" className="hidden items-center gap-2 lg:flex">
           <a href="#how" className="px-3 py-2 font-medium">
             How it works

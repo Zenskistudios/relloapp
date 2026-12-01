@@ -1,11 +1,17 @@
 import Link from 'next/link'
 import { cn } from '@/lib/cn'
+import { LOGO_PATH, LOGO_VIEW_BOX } from './logo'
 
-export function Wordmark({ href, className }: { href?: string; className?: string }) {
+/** The RELLO logo. Pass a height class to change its size. */
+export function Wordmark({ href, className = 'h-8' }: { href?: string; className?: string }) {
   const mark = (
-    <span className={cn('font-display text-2xl leading-none font-bold tracking-tight', className)}>
-      RELLO<span aria-hidden="true">.</span>
-    </span>
+    <svg
+      viewBox={LOGO_VIEW_BOX}
+      className={cn('block w-auto shrink-0 fill-black', className)}
+      {...(href ? { 'aria-hidden': true } : { role: 'img', 'aria-label': 'RELLO' })}
+    >
+      <path d={LOGO_PATH} fillRule="evenodd" />
+    </svg>
   )
   if (!href) return mark
   return (
