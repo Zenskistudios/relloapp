@@ -6,7 +6,7 @@ const other = { displayName: 'Emeka Udo', username: 'emeka', email: 'emeka@examp
 async function signOut(page: Page) {
   await page.goto('/settings')
   await page.getByRole('button', { name: 'Sign out' }).click()
-  await page.waitForURL('**/home')
+  await page.waitForURL((url) => url.pathname === '/')
 }
 
 test('edit profile: checks, photos, new username, and it all shows', async ({ page }) => {

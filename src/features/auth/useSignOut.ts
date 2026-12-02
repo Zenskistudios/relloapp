@@ -11,7 +11,7 @@ export function useSignOut() {
 
   return async () => {
     // Leave first, so a screen that needs an account does not flash its sign-in prompt.
-    router.push('/home')
+    router.push('/')
     if (await act((repository) => repository.signOut())) toast('You are signed out.')
   }
 }

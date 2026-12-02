@@ -43,7 +43,7 @@ test('sign up, stay signed in, sign out and sign back in', async ({ page }) => {
 
   await page.goto('/settings')
   await page.getByRole('button', { name: 'Sign out' }).click()
-  await page.waitForURL('**/home')
+  await page.waitForURL((url) => url.pathname === '/')
   await page.goto('/settings')
   await expect(page.getByRole('heading', { name: 'Sign in to change your settings' })).toBeVisible()
 

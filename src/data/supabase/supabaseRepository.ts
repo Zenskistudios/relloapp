@@ -642,7 +642,16 @@ export class SupabaseRepository implements RelloRepository {
     const { error } = await this.client.storage
       .from(BUCKET)
       .upload(path, clean, { contentType: clean.type, upsert: false })
-    if (error) throw uploadError(error)
+    if (error) {
+      // A slow connection can lose the reply after the file was saved. If it is
+      // there, carry on instead of showing a false failure.
+      const saved = await this.client.storage
+        .from(BUCKET)
+        .exists(path)
+        .then(({ data }) => data === true)
+        .catch(() => false)
+      if (!saved) throw uploadError(error)
+    }
     return {
       path,
       kind: mediaKindOf(clean.type)!,
