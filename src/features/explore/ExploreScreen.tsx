@@ -8,6 +8,7 @@ import { PageHeader } from '@/components/layout/PageHeader'
 import { Button } from '@/components/ui/Button'
 import { CategoryChips, CategoryPill } from '@/components/ui/Category'
 import { LocationSelect } from '@/components/ui/Field'
+import { UseMyLocation } from '@/components/ui/UseMyLocation'
 import { Media } from '@/components/ui/Media'
 import { SearchBar } from '@/components/ui/SearchBar'
 import { EmptyState, ErrorState, Loading } from '@/components/ui/States'
@@ -118,6 +119,7 @@ export function ExploreScreen() {
         value={location}
         onChange={(value) => setParams({ location: value })}
       />
+      <UseMyLocation onFound={(value) => setParams({ location: value })} />
 
       {!filtered && (
         <section aria-labelledby="browse-title">

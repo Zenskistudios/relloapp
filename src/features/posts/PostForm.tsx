@@ -8,6 +8,7 @@ import { Button, IconButton } from '@/components/ui/Button'
 import { CategoryPicker } from '@/components/ui/Category'
 import { ConfirmDialog } from '@/components/ui/Dialog'
 import { LocationSelect, TextArea, TextField } from '@/components/ui/Field'
+import { UseMyLocation } from '@/components/ui/UseMyLocation'
 import { Avatar } from '@/components/ui/Media'
 import { Notice } from '@/components/ui/States'
 import { useToast } from '@/components/ui/Toast'
@@ -210,6 +211,7 @@ export function PostForm({
           error={errors.location}
           onChange={(location) => set('location', location)}
         />
+        <UseMyLocation onFound={(location) => set('location', location)} />
         <p className="text-sm text-muted">
           Share only what you know. Do not name or accuse anyone, and do not post private details. In
           an emergency, call 112.

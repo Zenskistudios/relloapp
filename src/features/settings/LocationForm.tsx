@@ -3,6 +3,7 @@
 import { useState, type FormEvent } from 'react'
 import { Button } from '@/components/ui/Button'
 import { LocationSelect } from '@/components/ui/Field'
+import { UseMyLocation } from '@/components/ui/UseMyLocation'
 import { useToast } from '@/components/ui/Toast'
 import type { Settings } from '@/data/types'
 import { useAction } from '@/features/auth/useAction'
@@ -27,10 +28,11 @@ export function LocationForm({ settings }: { settings: Settings }) {
       <LocationSelect
         label="Default location for new posts"
         emptyLabel="No default location"
-        hint="It is filled in when you write a post. You can change or remove it each time. RELLO does not track where you are."
+        hint="It is filled in when you write a post. You can change or remove it each time. RELLO does not track where you are. Tap “Use my location” to fill it in."
         value={location}
         onChange={setLocation}
       />
+      <UseMyLocation onFound={setLocation} />
       <Button
         type="submit"
         variant="lavender"
