@@ -12,6 +12,7 @@ import { EmptyState } from '@/components/ui/States'
 import { Wordmark } from '@/components/ui/Wordmark'
 import { useQuery } from '@/data/hooks'
 import { NotificationBell } from '@/features/notifications/NotificationBell'
+import { InstallPrompt } from '@/features/pwa/InstallPrompt'
 import { StoriesRow } from '@/features/stories/StoriesRow'
 import { categoryOf } from '@/lib/categories'
 import { IS_SHARED } from '@/lib/backend'
@@ -69,6 +70,7 @@ export function HomeScreen() {
       <CategoryChips value={category} onChange={setCategory} />
       <StoriesRow />
       {!IS_SHARED && <PreviewNotice />}
+      <InstallPrompt />
 
       <section aria-labelledby="feed-title" className="space-y-3">
         <div>
