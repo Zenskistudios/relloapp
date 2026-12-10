@@ -1,8 +1,10 @@
 import '@fontsource-variable/inter'
-import '@fontsource-variable/space-grotesk'
+import '@fontsource-variable/plus-jakarta-sans'
 import type { Metadata, Viewport } from 'next'
 import { HistoryTracker } from '@/components/layout/history'
 import { ToastProvider } from '@/components/ui/Toast'
+import { ThemeSync } from '@/features/settings/ThemeSync'
+import { THEME_SCRIPT } from '@/lib/theme'
 import { ServiceWorker } from '@/features/pwa/ServiceWorker'
 import './globals.css'
 
@@ -15,7 +17,10 @@ export const metadata: Metadata = {
 }
 
 export const viewport: Viewport = {
-  themeColor: '#f6f0e5',
+  themeColor: [
+    { media: '(prefers-color-scheme: light)', color: '#f8f6f1' },
+    { media: '(prefers-color-scheme: dark)', color: '#131211' },
+  ],
   width: 'device-width',
   initialScale: 1,
   viewportFit: 'cover',
@@ -23,8 +28,12 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en-NG">
+    <html lang="en-NG" suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
+      </head>
       <body>
+        <ThemeSync />
         <ToastProvider>{children}</ToastProvider>
         <HistoryTracker />
         <ServiceWorker />

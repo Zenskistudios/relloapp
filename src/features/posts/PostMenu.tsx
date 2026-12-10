@@ -13,7 +13,7 @@ import { editPostHref, postHref, profileHref, signInHref } from '@/lib/navigatio
 import { ReportDialog } from './ReportDialog'
 
 const itemClass =
-  'flex min-h-12 w-full items-center gap-3 rounded-xl px-3 text-left font-medium hover:bg-black/5'
+  'flex min-h-12 w-full items-center gap-3 rounded-xl px-3 text-left font-medium hover:bg-ink/5'
 
 export function PostMenu({ post }: { post: PostView }) {
   const [open, setOpen] = useState<'menu' | 'delete' | 'report' | null>(null)
@@ -61,7 +61,7 @@ export function PostMenu({ post }: { post: PostView }) {
                 </Link>
               </li>
               <li>
-                <button type="button" className={`${itemClass} text-danger`} onClick={() => setOpen('delete')}>
+                <button type="button" className={`${itemClass} text-danger-ink`} onClick={() => setOpen('delete')}>
                   <Trash2 className="size-5" aria-hidden="true" />
                   Delete post
                 </button>

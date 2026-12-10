@@ -39,7 +39,7 @@ export function PostBody({
       <Avatar user={post.author} />
       <span className="min-w-0">
         <span className="flex flex-wrap items-center gap-x-1.5">
-          <span className="max-w-full truncate font-bold">{post.author.displayName}</span>
+          <span className="max-w-full truncate font-semibold">{post.author.displayName}</span>
           {post.author.isSample && <SampleTag />}
         </span>
         <span className="block text-sm text-muted">
@@ -56,11 +56,11 @@ export function PostBody({
   const words = (
     <>
       {post.headline && (
-        <Title className={cn('mb-1 leading-snug font-bold', full ? 'text-2xl' : 'text-lg')}>
+        <Title className={cn('mb-1 leading-snug font-bold tracking-tight', full ? 'text-2xl' : 'text-xl')}>
           {post.headline}
         </Title>
       )}
-      <p className={cn('leading-relaxed whitespace-pre-line', !full && long && 'line-clamp-4')}>
+      <p className={cn('leading-relaxed whitespace-pre-line text-ink/85', !full && long && 'line-clamp-4')}>
         {post.body}
       </p>
     </>
@@ -89,7 +89,7 @@ export function PostBody({
           words
         )}
         {href && !full && long && (
-          <Link href={href.post} className="inline-block py-1 text-sm font-bold text-violet underline">
+          <Link href={href.post} className="inline-block py-1 text-sm font-bold text-link underline">
             Read more
           </Link>
         )}
@@ -101,7 +101,7 @@ export function PostBody({
         <Media
           media={post.media}
           fit={full || post.media.kind === 'video' ? 'contain' : 'cover'}
-          className="mt-3 aspect-[16/10] w-full"
+          className="mt-3 aspect-[4/3] w-full rounded-2xl sm:aspect-[16/10]"
         />
       )}
     </>
@@ -119,7 +119,7 @@ export function PostCard({
   repostedBy?: string
 }) {
   return (
-    <article className="card p-4" aria-label={post.headline || `Post by ${post.author.displayName}`}>
+    <article className="card p-4 transition-shadow duration-200 hover:shadow-pop sm:p-5" aria-label={post.headline || `Post by ${post.author.displayName}`}>
       {repostedBy && (
         <p className="mb-2 flex items-center gap-1.5 text-sm font-semibold text-muted">
           <Repeat2 className="size-4" aria-hidden="true" />
@@ -138,7 +138,7 @@ export function PostCard({
           {post.editedAt && ` • Edited ${formatDateTime(post.editedAt)}`}
         </p>
       )}
-      <div className="mt-2 border-t border-line pt-1.5">
+      <div className="mt-3 border-t border-line pt-1.5">
         <PostActions post={post} />
       </div>
     </article>

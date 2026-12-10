@@ -16,8 +16,8 @@ export function SearchBar({
   return (
     <div
       className={cn(
-        'flex min-h-12 items-center gap-2.5 rounded-full border border-line bg-black/[0.045] pl-4',
-        'focus-within:border-violet focus-within:bg-white',
+        'flex min-h-12 items-center gap-2.5 rounded-full border border-line bg-ink/[0.045] pl-4',
+        'focus-within:border-violet focus-within:bg-surface',
         className,
       )}
     >

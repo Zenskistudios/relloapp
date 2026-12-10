@@ -14,7 +14,7 @@ export function NotificationBell() {
   return (
     <Link
       href="/notifications"
-      className="relative inline-flex size-11 items-center justify-center rounded-full hover:bg-black/5"
+      className="relative inline-flex size-11 items-center justify-center rounded-full hover:bg-ink/5"
       aria-label={unread ? `Notifications, ${unread} new` : 'Notifications'}
     >
       <Bell className="size-6" aria-hidden="true" />

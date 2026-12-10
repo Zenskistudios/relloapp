@@ -50,13 +50,13 @@ function Sidebar({ shownProfile }: { shownProfile: string | null }) {
                   aria-current={active ? 'page' : undefined}
                   className={cn(
                     'flex min-h-11 items-center gap-3 rounded-xl px-3 font-medium',
-                    active ? 'bg-lavender-soft font-bold text-violet-dark' : 'hover:bg-black/5',
+                    active ? 'bg-lavender-soft font-bold text-link-dark' : 'hover:bg-ink/5',
                   )}
                 >
                   <Icon className="size-5" strokeWidth={active ? 2.5 : 2} aria-hidden="true" />
                   {label}
                   {href === '/notifications' && unread > 0 && (
-                    <span className="ml-auto rounded-full bg-ink px-2 py-0.5 text-xs text-white">
+                    <span className="ml-auto rounded-full bg-ink px-2 py-0.5 text-xs text-on-ink">
                       {unread}
                       <span className="sr-only"> new</span>
                     </span>
@@ -76,7 +76,7 @@ function Sidebar({ shownProfile }: { shownProfile: string | null }) {
         {viewer.loading ? null : user ? (
           <Link
             href={profileHref(user.username)}
-            className="flex items-center gap-3 rounded-xl p-2 hover:bg-black/5"
+            className="flex items-center gap-3 rounded-xl p-2 hover:bg-ink/5"
           >
             <Avatar user={user} />
             <span className="min-w-0">
@@ -124,9 +124,9 @@ function Aside() {
           </ul>
         </section>
       )}
-      <section className="rounded-card bg-ink p-4 text-white">
+      <section className="rounded-card bg-ink p-4 text-on-ink">
         <h2 className="font-bold">In an emergency, call 112</h2>
-        <p className="mt-1 text-sm text-white/80">
+        <p className="mt-1 text-sm text-on-ink/80">
           In Lagos you can also call 767. RELLO is not an emergency service and posts are not
           verified.
         </p>
@@ -165,11 +165,11 @@ function BottomNav({ shownProfile }: { shownProfile: string | null }) {
                 aria-current={active ? 'page' : undefined}
                 className={cn(
                   'flex min-h-16 flex-col items-center justify-center gap-1 text-xs font-medium',
-                  active && 'font-bold text-violet',
+                  active && 'font-bold text-link',
                 )}
               >
                 {isCreate ? (
-                  <span className={cn('rounded-full text-white', active ? 'bg-violet' : 'bg-ink')}>
+                  <span className={cn('rounded-full', active ? 'bg-violet text-white' : 'bg-ink text-on-ink')}>
                     <Icon className="size-7" aria-hidden="true" />
                   </span>
                 ) : (
@@ -202,7 +202,7 @@ export function AppShell({ children }: { children: ReactNode }) {
     <div className="mx-auto flex max-w-[78rem] justify-center">
       <a
         href="#content"
-        className="sr-only z-50 rounded-lg bg-ink px-4 py-3 text-white focus:not-sr-only focus:fixed focus:top-2 focus:left-2"
+        className="sr-only z-50 rounded-lg bg-ink px-4 py-3 text-on-ink focus:not-sr-only focus:fixed focus:top-2 focus:left-2"
       >
         Skip to content
       </a>

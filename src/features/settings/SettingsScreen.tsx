@@ -25,8 +25,9 @@ import { useRepository } from '@/data/hooks'
 import { RequireAccount } from '@/features/auth/RequireAccount'
 import { useSignOut } from '@/features/auth/useSignOut'
 import { IS_SHARED } from '@/lib/backend'
+import { AppearanceSetting } from './AppearanceSetting'
 
-const rowClass = 'flex min-h-14 w-full items-center gap-4 px-4 text-left font-medium hover:bg-black/[0.03]'
+const rowClass = 'flex min-h-14 w-full items-center gap-4 px-4 text-left font-medium hover:bg-ink/[0.04]'
 
 type Row = [href: string, label: string, icon: LucideIcon]
 
@@ -76,6 +77,7 @@ export function SettingsScreen() {
                 ['/settings/location', 'Location settings', MapPin],
               ]}
             />
+            <AppearanceSetting />
             <Group
               title="Privacy & safety"
               rows={[
@@ -93,7 +95,7 @@ export function SettingsScreen() {
               ]}
             />
             <div className="card divide-y divide-line overflow-hidden">
-              <button type="button" className={`${rowClass} text-danger`} onClick={() => void signOut()}>
+              <button type="button" className={`${rowClass} text-danger-ink`} onClick={() => void signOut()}>
                 <LogOut className="size-5" aria-hidden="true" />
                 Sign out
               </button>

@@ -1,33 +1,74 @@
 @import 'tailwindcss';
 
-/* RELLO design tokens. Editorial neo-brutalism: warm paper colours, dark ink,
-   bold headings, rounded cards, borders and shadows used sparingly. */
+/* RELLO design tokens. Clean and calm: soft warm paper, quiet borders, one violet
+   accent. The values below are the light theme; the dark theme further down only
+   swaps these same names, so no screen needs its own dark styles. */
 @theme {
-  --color-cream: #f6f0e5;
-  --color-ink: #171717;
-  --color-muted: #58524a;
-  --color-line: #e3d9c6;
-  --color-field: #fffdf8;
-  --color-lavender: #b9a5f5;
-  --color-lavender-soft: #e4dbfb;
+  --color-cream: #f8f6f1;
+  --color-surface: #ffffff;
+  --color-ink: #1c1a17;
+  --color-on-ink: #ffffff;
+  --color-muted: #5f5a52;
+  --color-line: #e9e4d9;
+  --color-field: #fffefb;
+  --color-lavender: #c9b9f7;
+  --color-lavender-soft: #ebe4fc;
   --color-violet: #6a41d6;
   --color-violet-dark: #5732bb;
-  --color-butter: #f5d76e;
-  --color-coral: #ef9b88;
-  --color-sky: #bdd8f6;
-  --color-leaf: #c6e6a9;
-  --color-sand: #e7d8bf;
+  --color-link: #5b34c7;
+  --color-butter: #f6dc7e;
+  --color-coral: #f0a898;
+  --color-sky: #c5dcf6;
+  --color-leaf: #cde9b4;
+  --color-sand: #ebdfca;
   --color-danger: #b3261e;
+  --color-danger-ink: #b3261e;
+  --color-repost: #1f7a43;
 
   --font-sans: 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
-  --font-display: 'Space Grotesk Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-display: 'Plus Jakarta Sans Variable', 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
 
-  --radius-card: 1.125rem;
-  --shadow-card: 0 1px 2px rgb(23 23 23 / 0.05), 0 6px 18px rgb(23 23 23 / 0.05);
-  --shadow-pop: 3px 3px 0 0 var(--color-ink);
+  --radius-card: 1.25rem;
+  --shadow-card: 0 1px 2px rgb(28 26 23 / 0.04), 0 8px 24px rgb(28 26 23 / 0.06);
+  --shadow-pop: 0 4px 14px rgb(28 26 23 / 0.16);
 }
 
 @layer base {
+  /* Dark theme. A small script in the page head sets data-theme before the first
+     paint, from the person's choice or their phone's setting. */
+  :root[data-theme='dark'] {
+    color-scheme: dark;
+    --color-cream: #131211;
+    --color-surface: #1c1a18;
+    --color-ink: #f1ede6;
+    --color-on-ink: #151311;
+    --color-muted: #aaa398;
+    --color-line: #2f2c28;
+    --color-field: #181614;
+    --color-lavender: #43357a;
+    --color-lavender-soft: #2a2347;
+    --color-violet: #7a58e6;
+    --color-violet-dark: #6a47d6;
+    --color-link: #b9a6ff;
+    --color-butter: #4d4318;
+    --color-coral: #5c3128;
+    --color-sky: #223c57;
+    --color-leaf: #2c4423;
+    --color-sand: #3b3429;
+    --color-danger: #c4382f;
+    --color-danger-ink: #ff8f85;
+    --color-repost: #6fd39a;
+    --shadow-card: 0 1px 2px rgb(0 0 0 / 0.3), 0 8px 24px rgb(0 0 0 / 0.25);
+    --shadow-pop: 0 4px 14px rgb(0 0 0 / 0.5);
+  }
+
+  /* A screen can stay light whatever the theme: wrap it in data-theme="light". */
+  [data-theme='light'] {
+    color-scheme: light;
+    background: var(--color-cream);
+    color: var(--color-ink);
+  }
+
   html {
     background: var(--color-cream);
     color: var(--color-ink);
@@ -57,7 +98,7 @@
   }
 
   :focus-visible {
-    outline: 3px solid var(--color-violet);
+    outline: 3px solid var(--color-link);
     outline-offset: 2px;
   }
 }
@@ -65,7 +106,7 @@
 @utility card {
   border: 1px solid var(--color-line);
   border-radius: var(--radius-card);
-  background: #fff;
+  background: var(--color-surface);
   box-shadow: var(--shadow-card);
 }
 
@@ -78,6 +119,50 @@
 
 @utility pb-safe {
   padding-bottom: env(safe-area-inset-bottom);
+}
+
+/* Gentle movement. Everything is switched off for people who ask for less motion. */
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes shimmer {
+  to {
+    background-position: -200% 0;
+  }
+}
+
+@utility animate-rise {
+  animation: rise 0.35s cubic-bezier(0.22, 0.8, 0.3, 1) both;
+}
+
+/* Opacity only: a moving page would turn fixed bars and viewers into moving ones. */
+@utility animate-fade {
+  animation: fade 0.25s ease-out both;
+}
+
+@utility skeleton {
+  background: linear-gradient(
+    90deg,
+    var(--color-line) 30%,
+    color-mix(in srgb, var(--color-line) 55%, var(--color-surface)) 50%,
+    var(--color-line) 70%
+  );
+  background-size: 200% 100%;
+  animation: shimmer 1.4s linear infinite;
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -165,7 +165,7 @@ export function PrivacySettings({ settings, viewer }: { settings: Settings; view
         {viewer.isDemo ? (
           <Notice>The shared demo account cannot be deleted.</Notice>
         ) : (
-          <Button variant="outline" className="border-danger text-danger" onClick={() => setDeleting(true)}>
+          <Button variant="outline" className="border-danger text-danger-ink" onClick={() => setDeleting(true)}>
             Delete my account
           </Button>
         )}

@@ -165,7 +165,7 @@ export function ProfileScreen({ username }: { username: string }) {
             <span className="absolute -bottom-16 left-1/3 size-36 rounded-full bg-coral" />
           </div>
         )}
-        <BackButton className="absolute top-3 left-3 bg-cream shadow-card hover:bg-white lg:top-8" />
+        <BackButton className="absolute top-3 left-3 bg-cream shadow-card hover:bg-surface lg:top-8" />
         {person.isViewer && (
           <Link
             href="/settings"

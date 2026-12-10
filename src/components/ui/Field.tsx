@@ -8,7 +8,7 @@ import { characterCount } from '@/lib/validation'
 
 const control = cn(
   'w-full min-w-0 rounded-xl border bg-field text-base text-ink placeholder:text-muted',
-  'focus-within:border-violet',
+  'transition-shadow focus-within:border-violet focus-within:shadow-[0_0_0_3px_color-mix(in_srgb,var(--color-violet)_22%,transparent)]',
 )
 
 interface FieldFrame {
@@ -43,7 +43,7 @@ function Frame({
         </p>
       )}
       {error && (
-        <p id={`${id}-error`} className="text-sm font-medium text-danger" role="alert">
+        <p id={`${id}-error`} className="text-sm font-medium text-danger-ink" role="alert">
           {error}
         </p>
       )}
@@ -108,7 +108,7 @@ export function Counter({ value, max }: { value: string; max: number }) {
   const length = characterCount(value)
   return (
     <span
-      className={cn('text-sm tabular-nums', length > max ? 'font-semibold text-danger' : 'text-muted')}
+      className={cn('text-sm tabular-nums', length > max ? 'font-semibold text-danger-ink' : 'text-muted')}
     >
       {length}/{max}
     </span>
@@ -263,7 +263,7 @@ export function Switch({
         <span
           className={cn(
             'flex h-7 w-12 items-center rounded-full border-[1.5px] border-ink p-0.5 transition',
-            checked ? 'bg-lavender' : 'bg-white',
+            checked ? 'bg-lavender' : 'bg-surface',
           )}
         >
           <span className={cn('size-5 rounded-full bg-ink transition-transform', checked && 'translate-x-5')} />

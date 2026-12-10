@@ -39,7 +39,7 @@ function ImageButtons({ draft, label }: { draft: MediaDraft; label: string }) {
         <label
           htmlFor={id}
           className={cn(
-            'inline-flex min-h-11 items-center gap-2 rounded-xl border border-line bg-white px-4 text-sm font-semibold hover:border-ink',
+            'inline-flex min-h-11 items-center gap-2 rounded-xl border border-line bg-surface px-4 text-sm font-semibold hover:border-ink',
             'peer-focus-visible:outline-3 peer-focus-visible:outline-violet',
           )}
         >
@@ -54,7 +54,7 @@ function ImageButtons({ draft, label }: { draft: MediaDraft; label: string }) {
         )}
       </div>
       {draft.error && (
-        <p role="alert" className="mt-1 text-sm font-medium text-danger">
+        <p role="alert" className="mt-1 text-sm font-medium text-danger-ink">
           {draft.error}
         </p>
       )}

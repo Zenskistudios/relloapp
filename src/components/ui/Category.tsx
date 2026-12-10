@@ -26,7 +26,7 @@ export function CategoryPill({ id, className }: { id: CategoryId; className?: st
 export function CategoryChips({
   value,
   onChange,
-  activeClass = 'border-ink bg-ink text-white',
+  activeClass = 'border-ink bg-ink text-on-ink',
 }: {
   value: CategoryId | null
   onChange: (value: CategoryId | null) => void
@@ -50,7 +50,7 @@ export function CategoryChips({
             onClick={() => onChange(option.id)}
             className={cn(
               'min-h-11 shrink-0 rounded-full border px-4 text-sm font-semibold transition',
-              active ? activeClass : 'border-line bg-white hover:border-ink',
+              active ? activeClass : 'border-line bg-surface hover:border-ink',
             )}
           >
             {option.short}
@@ -112,7 +112,7 @@ export function CategoryPicker({
         })}
       </div>
       {error && (
-        <p id={`${name}-error`} className="mt-1.5 text-sm font-medium text-danger" role="alert">
+        <p id={`${name}-error`} className="mt-1.5 text-sm font-medium text-danger-ink" role="alert">
           {error}
         </p>
       )}

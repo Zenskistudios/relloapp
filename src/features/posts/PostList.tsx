@@ -12,8 +12,12 @@ export function PostList({ posts, empty }: { posts: Query<PostView[]>; empty: Re
   if (!posts.data?.length) return empty
   return (
     <ul className="space-y-4">
-      {posts.data.map((post) => (
-        <li key={post.id}>
+      {posts.data.map((post, index) => (
+        <li
+          key={post.id}
+          className="animate-rise"
+          style={{ animationDelay: `${Math.min(index, 6) * 45}ms` }}
+        >
           <PostCard post={post} />
         </li>
       ))}

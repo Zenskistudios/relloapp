@@ -31,7 +31,7 @@ export function StoriesRow() {
               ) : (
                 <span className="block size-15 rounded-full bg-lavender-soft" />
               )}
-              <span className="absolute -right-0.5 -bottom-0.5 flex size-6 items-center justify-center rounded-full border-2 border-cream bg-ink text-white">
+              <span className="absolute -right-0.5 -bottom-0.5 flex size-6 items-center justify-center rounded-full border-2 border-cream bg-ink text-on-ink">
                 <Plus className="size-4" aria-hidden="true" />
               </span>
             </span>
@@ -63,7 +63,7 @@ export function StoriesRow() {
             })}
       </ul>
       {groups.error && (
-        <p role="alert" className="text-sm text-danger">
+        <p role="alert" className="text-sm text-danger-ink">
           Stories did not load.{' '}
           <button type="button" onClick={groups.reload} className="underline">
             Try again

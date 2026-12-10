@@ -262,7 +262,7 @@ export function StoryViewer({ userId }: { userId: string }) {
 
   const frame = (children: React.ReactNode) => (
     <main className="fixed inset-0 flex justify-center bg-black text-white sm:items-center sm:p-6">
-      <div className="relative flex size-full flex-col overflow-hidden bg-ink sm:max-h-[52rem] sm:max-w-md sm:rounded-3xl">
+      <div className="relative flex size-full flex-col overflow-hidden bg-[#171717] sm:max-h-[52rem] sm:max-w-md sm:rounded-3xl">
         {children}
       </div>
     </main>
@@ -389,7 +389,7 @@ export function StoryViewer({ userId }: { userId: string }) {
         <ChevronRight className="size-6" />
       </button>
 
-      <div className="pb-safe z-20 bg-ink px-4 pt-3">
+      <div className="pb-safe z-20 bg-[#171717] px-4 pt-3">
         {story.media && story.text && (
           <p className="max-h-32 overflow-y-auto font-display text-2xl leading-tight font-bold whitespace-pre-line">
             {story.text}

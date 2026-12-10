@@ -9,7 +9,7 @@ import { cn } from '@/lib/cn'
 import { postHref } from '@/lib/navigation'
 
 const actionClass =
-  'inline-flex min-h-11 min-w-11 items-center justify-center gap-1.5 rounded-full px-2 text-sm font-semibold tabular-nums transition hover:bg-black/5 active:scale-95'
+  'inline-flex min-h-11 min-w-11 items-center justify-center gap-1.5 rounded-full px-2 text-sm font-semibold tabular-nums transition hover:bg-ink/5 active:scale-95'
 
 const plural = (count: number, word: string) => `${count} ${word}${count === 1 ? '' : 's'}`
 
@@ -23,7 +23,7 @@ export function PostActions({ post }: { post: PostView }) {
       <div className="-ml-2 flex items-center gap-1 sm:gap-4">
         <button
           type="button"
-          className={cn(actionClass, viewer.liked && 'text-danger')}
+          className={cn(actionClass, viewer.liked && 'text-danger-ink')}
           aria-pressed={viewer.liked}
           aria-label={`Like, ${plural(counts.likes, 'like')}`}
           onClick={() => act((repository) => repository.setLiked(post.id, !viewer.liked))}
@@ -41,7 +41,7 @@ export function PostActions({ post }: { post: PostView }) {
         </Link>
         <button
           type="button"
-          className={cn(actionClass, viewer.reposted && 'text-[#1f7a43]')}
+          className={cn(actionClass, viewer.reposted && 'text-repost')}
           aria-pressed={viewer.reposted}
           aria-label={`Repost, ${plural(counts.reposts, 'repost')}`}
           onClick={async () => {
@@ -58,7 +58,7 @@ export function PostActions({ post }: { post: PostView }) {
       </div>
       <button
         type="button"
-        className={cn(actionClass, '-mr-2', viewer.bookmarked && 'text-violet')}
+        className={cn(actionClass, '-mr-2', viewer.bookmarked && 'text-link')}
         aria-pressed={viewer.bookmarked}
         aria-label="Bookmark"
         title={viewer.bookmarked ? 'Remove bookmark' : 'Bookmark'}

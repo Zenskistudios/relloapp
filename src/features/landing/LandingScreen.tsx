@@ -84,7 +84,7 @@ export function LandingScreen() {
     : { href: '/signup', label: 'Join RELLO' }
 
   return (
-    <div className="overflow-x-clip">
+    <div data-theme="light" className="overflow-x-clip">
       <header className="mx-auto flex max-w-xl items-center justify-between px-5 py-2 lg:max-w-6xl lg:py-5">
         <Wordmark href="/" className="h-8 lg:h-9" />
         <nav aria-label="Main" className="hidden items-center gap-2 lg:flex">

@@ -7,7 +7,7 @@ export function Wordmark({ href, className = 'h-8' }: { href?: string; className
   const mark = (
     <svg
       viewBox={LOGO_VIEW_BOX}
-      className={cn('block w-auto shrink-0 fill-black', className)}
+      className={cn('block w-auto shrink-0 fill-ink', className)}
       {...(href ? { 'aria-hidden': true } : { role: 'img', 'aria-label': 'RELLO' })}
     >
       <path d={LOGO_PATH} fillRule="evenodd" />

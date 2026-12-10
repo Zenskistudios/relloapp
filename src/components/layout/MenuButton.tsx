@@ -25,7 +25,7 @@ import { useViewer } from '@/data/hooks'
 import { useSignOut } from '@/features/auth/useSignOut'
 
 const itemClass =
-  'flex min-h-12 w-full items-center gap-3 rounded-xl px-3 font-medium hover:bg-black/5'
+  'flex min-h-12 w-full items-center gap-3 rounded-xl px-3 font-medium hover:bg-ink/5'
 
 export function MenuButton() {
   const [open, setOpen] = useState(false)
@@ -73,7 +73,7 @@ export function MenuButton() {
               <li>
                 <button
                   type="button"
-                  className={`${itemClass} text-danger`}
+                  className={`${itemClass} text-danger-ink`}
                   onClick={() => {
                     close()
                     void signOut()

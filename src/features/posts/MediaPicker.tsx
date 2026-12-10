@@ -63,7 +63,7 @@ export function MediaPicker({ draft }: { draft: MediaDraft }) {
         )}
       </div>
       {draft.error && (
-        <p id={`${id}-error`} role="alert" className="text-sm font-medium text-danger">
+        <p id={`${id}-error`} role="alert" className="text-sm font-medium text-danger-ink">
           {draft.error}
         </p>
       )}

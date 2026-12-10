@@ -58,10 +58,10 @@ export function Dialog({
         if (event.target === event.currentTarget) onClose()
       }}
       className={cn(
-        'bg-cream text-ink backdrop:bg-black/55',
+        'bg-surface text-ink backdrop:bg-black/55 backdrop:backdrop-blur-[2px]',
         side
-          ? 'm-0 ml-auto h-dvh max-h-dvh w-[min(20rem,88vw)] border-l-2 border-ink'
-          : 'm-auto max-h-[90dvh] w-[min(30rem,calc(100vw-2rem))] rounded-card border-2 border-ink shadow-pop',
+          ? 'm-0 ml-auto h-dvh max-h-dvh w-[min(20rem,88vw)] border-l border-line shadow-pop'
+          : 'm-auto max-h-[90dvh] w-[min(30rem,calc(100vw-2rem))] rounded-card border border-line shadow-pop',
       )}
     >
       <div className="p-4 sm:p-5">

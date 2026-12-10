@@ -74,7 +74,7 @@ export function HomeScreen() {
 
       <section aria-labelledby="feed-title" className="space-y-3">
         <div>
-          <h1 id="feed-title" className="text-2xl font-bold">
+          <h1 id="feed-title" className="text-3xl font-extrabold tracking-tight">
             What&rsquo;s happening?
           </h1>
           <p className="text-sm text-muted">
