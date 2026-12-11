@@ -20,3 +20,12 @@ describe('nearestPlace', () => {
     expect(nearestPlace(0, 0)).toBeNull()
   })
 })
+
+describe('stateOf', () => {
+  it('finds the state at the end of a place', async () => {
+    const { stateOf } = await import('@/lib/nearMe')
+    expect(stateOf('Ikeja, Lagos')).toBe('Lagos')
+    expect(stateOf('Bodija, Ibadan, Oyo')).toBe('Oyo')
+    expect(stateOf('Wuse, FCT Abuja')).toBe('FCT Abuja')
+  })
+})

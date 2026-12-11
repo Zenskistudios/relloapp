@@ -11,7 +11,15 @@ type Result = 'idle' | 'asking' | 'denied' | 'unavailable' | 'outside'
  * Asks the phone where it is, only when tapped, and passes back the closest
  * listed place. The exact position is never saved or sent.
  */
-export function UseMyLocation({ onFound }: { onFound: (place: string) => void }) {
+export function UseMyLocation({
+  onFound,
+  label = 'Use my location',
+  className = '-mt-2',
+}: {
+  onFound: (place: string) => void
+  label?: string
+  className?: string
+}) {
   const [state, setState] = useState<Result>('idle')
 
   const ask = () => {
@@ -38,10 +46,10 @@ export function UseMyLocation({ onFound }: { onFound: (place: string) => void })
   }[state]
 
   return (
-    <div className="-mt-2 space-y-1">
+    <div className={`${className} space-y-1`}>
       <Button type="button" variant="outline" onClick={ask} pending={state === 'asking'}>
         <LocateFixed className="size-4" aria-hidden="true" />
-        Use my location
+        {label}
       </Button>
       <p className="text-sm text-muted" role="status">
         {message || 'Your exact position is not saved. Only the area name is used.'}

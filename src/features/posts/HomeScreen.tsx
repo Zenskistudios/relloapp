@@ -17,7 +17,9 @@ import { StoriesRow } from '@/features/stories/StoriesRow'
 import { categoryOf } from '@/lib/categories'
 import { IS_SHARED } from '@/lib/backend'
 import { useDismissed } from '@/lib/preferences'
+import { useNearMe } from '@/lib/nearMe'
 import { LiveLinks } from './LiveLinks'
+import { NearMe } from './NearMe'
 import { PostList } from './PostList'
 import { useCategoryParam } from './useCategoryParam'
 
@@ -41,7 +43,10 @@ export function HomeScreen() {
   const router = useRouter()
   const [category, setCategory] = useCategoryParam()
   const [query, setQuery] = useState('')
-  const posts = useQuery(`posts:home:${category ?? ''}`, (r) => r.listPosts({ category }))
+  const near = useNearMe()
+  const posts = useQuery(`posts:home:${category ?? ''}:${near ?? ''}`, (r) =>
+    r.listPosts({ category, location: near }),
+  )
 
   const search = (event: FormEvent) => {
     event.preventDefault()
@@ -69,6 +74,7 @@ export function HomeScreen() {
       </form>
 
       <CategoryChips value={category} onChange={setCategory} />
+      <NearMe area={near} />
       <StoriesRow />
       {!IS_SHARED && <PreviewNotice />}
       <InstallPrompt />
@@ -81,8 +87,10 @@ export function HomeScreen() {
           </h1>
           <p className="text-sm text-muted">
             {category
-              ? `${categoryOf(category).label} posts, newest first.`
-              : 'The latest from your community, newest first.'}
+              ? `${categoryOf(category).label} posts${near ? ` in ${near}` : ''}, newest first.`
+              : near
+                ? `The latest from ${near}, newest first.`
+                : 'The latest from your community, newest first.'}
           </p>
         </div>
         <ButtonLink href="/create" variant="lavender" size="lg" block>
@@ -103,6 +111,8 @@ export function HomeScreen() {
                     Show all posts
                   </Link>
                 </>
+              ) : near ? (
+                `No posts from ${near} yet. Be the first.`
               ) : (
                 'Posts from your community will show here.'
               )}
