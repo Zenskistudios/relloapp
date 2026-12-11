@@ -14,6 +14,12 @@ export const test = base.extend<{ problems: string[] }>({
       await context.route(/images\.unsplash\.com/, (route) =>
         route.fulfill({ body: PNG, contentType: 'image/png' }),
       )
+      await context.route(/api\.producthunt\.com/, (route) =>
+        route.fulfill({
+          body: '<svg xmlns="http://www.w3.org/2000/svg" width="250" height="54"/>',
+          contentType: 'image/svg+xml',
+        }),
+      )
       // Tests never call the real radio directory. A page-level route can replace this.
       await context.route(/api\.radio-browser\.info/, (route) =>
         route.fulfill({
