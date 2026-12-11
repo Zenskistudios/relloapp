@@ -9,10 +9,20 @@ import { THEME_SCRIPT } from '@/lib/theme'
 import { ServiceWorker } from '@/features/pwa/ServiceWorker'
 import './globals.css'
 
+const DESCRIPTION = 'Discover, publish and discuss information about your community. Nigeria first.'
+
 export const metadata: Metadata = {
+  metadataBase: new URL('https://smallbiztoolkitech.com'),
   title: { default: 'RELLO — Your community. Your voice. Your information.', template: '%s — RELLO' },
-  description:
-    'Discover, publish and discuss information about your community. Nigeria first.',
+  description: DESCRIPTION,
+  openGraph: {
+    type: 'website',
+    siteName: 'RELLO',
+    title: 'RELLO — Your community. Your voice. Your information.',
+    description: DESCRIPTION,
+    images: [{ url: '/og.png', width: 1200, height: 630, alt: 'RELLO' }],
+  },
+  twitter: { card: 'summary_large_image', images: ['/og.png'] },
   applicationName: 'RELLO',
   appleWebApp: { capable: true, title: 'RELLO', statusBarStyle: 'default' },
 }

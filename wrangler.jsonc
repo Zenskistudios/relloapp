@@ -5,8 +5,18 @@
   "name": "relloapp",
   "compatibility_date": "2026-11-01",
   "observability": { "enabled": true },
+  // A tiny script that runs only for post links, so shared links show the post's
+  // headline and photo. Every other page is served straight from the built files.
+  "main": "worker/index.ts",
   "assets": {
     "directory": "./dist",
-    "not_found_handling": "404-page"
+    "binding": "ASSETS",
+    "not_found_handling": "404-page",
+    "run_worker_first": ["/post", "/post/"]
+  },
+  // Both values are public by design (the same two the site already sends to every visitor).
+  "vars": {
+    "SUPABASE_URL": "https://wuwqxmkggofkqoosucvr.supabase.co",
+    "SUPABASE_PUBLISHABLE_KEY": "sb_publishable_Aa3TFLTTa65l_VHTLB06_w_P2eclXcC"
   }
 }
