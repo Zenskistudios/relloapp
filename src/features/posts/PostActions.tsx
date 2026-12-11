@@ -1,12 +1,13 @@
 'use client'
 
-import { Bookmark, Heart, MessageCircle, Repeat2 } from 'lucide-react'
+import { Bookmark, Heart, MessageCircle, Repeat2, Share2 } from 'lucide-react'
 import Link from 'next/link'
 import { useToast } from '@/components/ui/Toast'
 import type { PostView } from '@/data/types'
 import { useAction } from '@/features/auth/useAction'
 import { cn } from '@/lib/cn'
 import { postHref } from '@/lib/navigation'
+import { whatsappUrl } from '@/lib/share'
 
 const actionClass =
   'inline-flex min-h-11 min-w-11 items-center justify-center gap-1.5 rounded-full px-2 text-sm font-semibold tabular-nums transition hover:bg-ink/5 active:scale-95'
@@ -56,21 +57,32 @@ export function PostActions({ post }: { post: PostView }) {
           {counts.reposts}
         </button>
       </div>
-      <button
-        type="button"
-        className={cn(actionClass, '-mr-2', viewer.bookmarked && 'text-link')}
-        aria-pressed={viewer.bookmarked}
-        aria-label="Bookmark"
-        title={viewer.bookmarked ? 'Remove bookmark' : 'Bookmark'}
-        onClick={async () => {
-          const done = await act((repository) =>
-            repository.setBookmarked(post.id, !viewer.bookmarked),
-          )
-          if (done) toast(viewer.bookmarked ? 'Removed from bookmarks.' : 'Saved to bookmarks.')
-        }}
-      >
-        <Bookmark className={cn('size-5.5', viewer.bookmarked && 'fill-current')} aria-hidden="true" />
-      </button>
+      <div className="-mr-2 flex items-center gap-1">
+        <button
+          type="button"
+          className={actionClass}
+          aria-label="Share on WhatsApp"
+          title="Share on WhatsApp"
+          onClick={() => window.open(whatsappUrl(window.location.origin, post), '_blank', 'noopener')}
+        >
+          <Share2 className="size-5.5" aria-hidden="true" />
+        </button>
+        <button
+          type="button"
+          className={cn(actionClass, viewer.bookmarked && 'text-link')}
+          aria-pressed={viewer.bookmarked}
+          aria-label="Bookmark"
+          title={viewer.bookmarked ? 'Remove bookmark' : 'Bookmark'}
+          onClick={async () => {
+            const done = await act((repository) =>
+              repository.setBookmarked(post.id, !viewer.bookmarked),
+            )
+            if (done) toast(viewer.bookmarked ? 'Removed from bookmarks.' : 'Saved to bookmarks.')
+          }}
+        >
+          <Bookmark className={cn('size-5.5', viewer.bookmarked && 'fill-current')} aria-hidden="true" />
+        </button>
+      </div>
     </div>
   )
 }

@@ -26,6 +26,7 @@ import { RequireAccount } from '@/features/auth/RequireAccount'
 import { useSignOut } from '@/features/auth/useSignOut'
 import { IS_SHARED } from '@/lib/backend'
 import { AppearanceSetting } from './AppearanceSetting'
+import { DataSaverSetting } from './DataSaverSetting'
 
 const rowClass = 'flex min-h-14 w-full items-center gap-4 px-4 text-left font-medium hover:bg-ink/[0.04]'
 
@@ -78,6 +79,7 @@ export function SettingsScreen() {
               ]}
             />
             <AppearanceSetting />
+            <DataSaverSetting />
             <Group
               title="Privacy & safety"
               rows={[

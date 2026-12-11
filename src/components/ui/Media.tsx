@@ -1,10 +1,11 @@
 'use client'
 
-import { ImageOff } from 'lucide-react'
+import { Download, ImageOff } from 'lucide-react'
 import { useState, type ComponentProps } from 'react'
 import { useQuery } from '@/data/hooks'
 import type { MediaRef, User } from '@/data/types'
 import { cn } from '@/lib/cn'
+import { useDataSaver } from '@/lib/dataSaver'
 
 /** The address to load a saved picture or video from. */
 export function useMediaUrl(src: string | null | undefined) {
@@ -30,7 +31,11 @@ export function Media({
 }) {
   const { url, loading } = useMediaUrl(media.src)
   const [failed, setFailed] = useState<string | null>(null)
+  const [tapped, setTapped] = useState(false)
+  const dataSaver = useDataSaver()
   const broken = (!loading && !url) || (url !== null && failed === url)
+  // With data saver on, nothing is downloaded until the person taps for it.
+  const held = dataSaver && !tapped && !broken
   const fitClass = fit === 'cover' ? 'object-cover' : 'object-contain'
 
   return (
@@ -40,6 +45,17 @@ export function Media({
           <ImageOff className="size-6" aria-hidden="true" />
           <span>{media.alt || 'This file'} could not be loaded.</span>
         </div>
+      ) : held ? (
+        <button
+          type="button"
+          onClick={() => setTapped(true)}
+          className="flex size-full min-h-40 flex-col items-center justify-center gap-2 p-4 text-center text-sm font-semibold text-ink hover:bg-ink/5"
+        >
+          <Download className="size-6" aria-hidden="true" />
+          <span>Tap to load {media.kind === 'video' ? 'video' : 'photo'}</span>
+          <span className="font-normal text-muted">Data saver is on</span>
+          <span className="sr-only">{media.alt}</span>
+        </button>
       ) : url === null ? (
         <div className="size-full min-h-28 animate-pulse" role="status" aria-label="Loading media" />
       ) : media.kind === 'video' ? (

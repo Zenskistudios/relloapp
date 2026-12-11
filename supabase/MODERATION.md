@@ -5,6 +5,18 @@ RELLO does not alert you about new reports, so check at least once a day.
 
 These commands exist only after `upgrade.sql` has been run.
 
+## The 2-minute daily routine
+
+1. Run `select * from private.report_queue;`. If it returns no rows, you are done.
+2. For each row, read the words. Most reports are one of three things:
+   - **Dangerous or illegal** (threats, a child in danger, a scam): hide it now with
+     `select private.hide('CONTENT_ID');`. If someone is in danger, call 112 first.
+   - **Fake or misleading**: hide it if it could cause harm (for example a false alarm about
+     safety). Keep it if it is only someone's opinion.
+   - **Not a problem** (a person disliked it): `select private.keep('CONTENT_ID');`.
+3. If the same person keeps posting harmful things, block them (section 3 below).
+4. Reports have no alert. Set a daily reminder on your phone so you do not forget.
+
 ## 1. See what has been reported
 
 ```sql

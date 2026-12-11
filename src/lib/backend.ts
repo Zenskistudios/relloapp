@@ -21,6 +21,12 @@ export const IS_SHARED = SUPABASE !== null
  * Email and password accounts need an email-sending service set up in Supabase
  * first, so they stay off until this is switched on.
  */
+/**
+ * Cloudflare Web Analytics token. Public by design, like the other values in
+ * .env.production. Leave it empty and no visitor counter is loaded.
+ */
+export const ANALYTICS_TOKEN = process.env.NEXT_PUBLIC_CF_ANALYTICS_TOKEN?.trim() ?? ''
+
 export const EMAIL_SIGN_IN = process.env.NEXT_PUBLIC_RELLO_EMAIL_SIGNIN === 'on'
 
 /** The ways in that the sign-in screens offer. */

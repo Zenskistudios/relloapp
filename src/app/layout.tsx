@@ -3,6 +3,7 @@ import '@fontsource-variable/plus-jakarta-sans'
 import type { Metadata, Viewport } from 'next'
 import { HistoryTracker } from '@/components/layout/history'
 import { ToastProvider } from '@/components/ui/Toast'
+import { Analytics } from '@/components/Analytics'
 import { ThemeSync } from '@/features/settings/ThemeSync'
 import { THEME_SCRIPT } from '@/lib/theme'
 import { ServiceWorker } from '@/features/pwa/ServiceWorker'
@@ -34,6 +35,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       </head>
       <body>
         <ThemeSync />
+        <Analytics />
         <ToastProvider>{children}</ToastProvider>
         <HistoryTracker />
         <ServiceWorker />

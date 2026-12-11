@@ -1,7 +1,7 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { InfoPage } from '@/features/info/InfoPage'
-import { EMAIL_SIGN_IN, IS_SHARED } from '@/lib/backend'
+import { ANALYTICS_TOKEN, EMAIL_SIGN_IN, IS_SHARED } from '@/lib/backend'
 import { CONTACT_EMAIL, OPERATOR_NAME, mailLink } from '@/lib/operator'
 
 export const metadata: Metadata = { title: 'Privacy policy' }
@@ -131,7 +131,12 @@ function ServicePolicy() {
           <strong>Messages you send us:</strong> your email address and what you write.
         </li>
       </ul>
-      <p>RELLO does not ask your device for your location.</p>
+      <p>
+        RELLO asks your phone for its location only when you tap “Use my location”. Your phone&apos;s
+        position is used on your device to pick the nearest area name from our list, then dropped.
+        The exact position is never sent to us or saved. Only the area name is saved, and only if you
+        post it or set it as your default.
+      </p>
 
       <h2>Why we use it</h2>
       <ul>
@@ -157,6 +162,21 @@ function ServicePolicy() {
           kept on servers in Ireland.
         </li>
         <li>The companies that host this website deliver it to your device.</li>
+        {ANALYTICS_TOKEN && (
+          <li>
+            <strong>Cloudflare Web Analytics</strong> counts visits to our pages. It sets no cookies
+            and does not follow you between websites.
+          </li>
+        )}
+        <li>
+          <strong>radio-browser.info</strong> supplies the list of radio stations. When you open the
+          Radio page, it receives your IP address. A station you play streams from that
+          station&apos;s own servers, which also receive your IP address.
+        </li>
+        <li>
+          <strong>Product Hunt</strong> supplies the badge on our front page, so it receives your IP
+          address when that picture loads.
+        </li>
         <li>
           <strong>Google</strong> signs you in.
         </li>
