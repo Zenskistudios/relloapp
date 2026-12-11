@@ -3,7 +3,9 @@ import {
   Bookmark,
   CirclePlus,
   CircleDashed,
+  Activity,
   House,
+  Radio,
   Search,
   Settings,
   User,
@@ -33,11 +35,16 @@ const profile: NavItem = {
     pathname === '/profile' || (pathname === '/u' && username !== null && shown === username),
 }
 
+const live: NavItem = { href: '/trends', label: 'Live now', icon: Activity, match: under('/trends') }
+const radio: NavItem = { href: '/radio', label: 'Radio', icon: Radio, match: under('/radio') }
+
 export const BOTTOM_NAV: NavItem[] = [home, explore, create, stories, profile]
 
 export const SIDEBAR_NAV: NavItem[] = [
   home,
   explore,
+  live,
+  radio,
   stories,
   { href: '/bookmarks', label: 'Bookmarks', icon: Bookmark, match: under('/bookmarks') },
   { href: '/notifications', label: 'Notifications', icon: Bell, match: under('/notifications') },

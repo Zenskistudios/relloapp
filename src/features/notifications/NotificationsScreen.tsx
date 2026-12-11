@@ -78,7 +78,7 @@ function Feed() {
                     <span className="block text-xs text-muted">
                       {timeAgo(item.createdAt)}
                       {item.actor.isSample && ' • Sample'}
-                      {item.unread && <strong className="text-link-dark"> • New</strong>}
+                      {item.unread && <strong className="text-link"> • New</strong>}
                     </span>
                   </span>
                 </Link>

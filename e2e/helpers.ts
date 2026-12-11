@@ -14,6 +14,13 @@ export const test = base.extend<{ problems: string[] }>({
       await context.route(/images\.unsplash\.com/, (route) =>
         route.fulfill({ body: PNG, contentType: 'image/png' }),
       )
+      // Tests never call the real radio directory. A page-level route can replace this.
+      await context.route(/api\.radio-browser\.info/, (route) =>
+        route.fulfill({
+          json: [{ stationuuid: 'x', name: 'Test Station', url_resolved: 'https://radio.test/x.mp3' }],
+          headers: { 'access-control-allow-origin': '*' },
+        }),
+      )
       context.on('console', (message) => {
         if (message.type() === 'error') problems.push(`${message.page()?.url()} ${message.text()}`)
       })

@@ -17,6 +17,7 @@ import { StoriesRow } from '@/features/stories/StoriesRow'
 import { categoryOf } from '@/lib/categories'
 import { IS_SHARED } from '@/lib/backend'
 import { useDismissed } from '@/lib/preferences'
+import { LiveLinks } from './LiveLinks'
 import { PostList } from './PostList'
 import { useCategoryParam } from './useCategoryParam'
 
@@ -71,6 +72,7 @@ export function HomeScreen() {
       <StoriesRow />
       {!IS_SHARED && <PreviewNotice />}
       <InstallPrompt />
+      <LiveLinks />
 
       <section aria-labelledby="feed-title" className="space-y-3">
         <div>

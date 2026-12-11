@@ -9,6 +9,7 @@ import { Avatar } from '@/components/ui/Media'
 import { Notice } from '@/components/ui/States'
 import { Wordmark } from '@/components/ui/Wordmark'
 import { useRepository, useViewer } from '@/data/hooks'
+import { RadioBar } from '@/features/radio/RadioBar'
 import { useUnreadCount } from '@/features/notifications/NotificationBell'
 import { CATEGORIES } from '@/lib/categories'
 import { cn } from '@/lib/cn'
@@ -50,7 +51,7 @@ function Sidebar({ shownProfile }: { shownProfile: string | null }) {
                   aria-current={active ? 'page' : undefined}
                   className={cn(
                     'flex min-h-11 items-center gap-3 rounded-xl px-3 font-medium',
-                    active ? 'bg-lavender-soft font-bold text-link-dark' : 'hover:bg-ink/5',
+                    active ? 'bg-lavender-soft font-bold text-link' : 'hover:bg-ink/5',
                   )}
                 >
                   <Icon className="size-5" strokeWidth={active ? 2.5 : 2} aria-hidden="true" />
@@ -212,6 +213,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         {children}
       </main>
       <Aside />
+      <RadioBar />
       <WithShownProfile>{(name) => <BottomNav shownProfile={name} />}</WithShownProfile>
     </div>
   )

@@ -2,7 +2,7 @@ import AxeBuilder from '@axe-core/playwright'
 import { expect, signUp, test, useDemo } from './helpers'
 
 const OPEN = ['/', '/signup', '/signin', '/privacy', '/terms', '/contact', '/home', '/explore', '/stories', '/post?id=sample-post-1', '/u?name=chinedu']
-const MEMBER = ['/home', '/explore', '/create', '/bookmarks', '/notifications', '/stories', '/stories/new', '/u?name=adaeze', '/u?name=adaeze&tab=about', '/post?id=sample-post-1', '/settings', '/settings/profile', '/settings/password', '/settings/location', '/settings/privacy', '/settings/notifications', '/settings/report']
+const MEMBER = ['/home', '/explore', '/create', '/bookmarks', '/notifications', '/stories', '/stories/new', '/u?name=adaeze', '/u?name=adaeze&tab=about', '/post?id=sample-post-1', '/settings', '/settings/profile', '/settings/password', '/settings/location', '/settings/privacy', '/settings/notifications', '/settings/report', '/trends']
 
 test('the landing page leads into the app', async ({ page }) => {
   await page.goto('/')
