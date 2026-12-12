@@ -15,6 +15,7 @@ import { NotificationBell } from '@/features/notifications/NotificationBell'
 import { InstallPrompt } from '@/features/pwa/InstallPrompt'
 import { StoriesRow } from '@/features/stories/StoriesRow'
 import { categoryOf } from '@/lib/categories'
+import { useT } from '@/lib/i18n'
 import { IS_SHARED } from '@/lib/backend'
 import { useDismissed } from '@/lib/preferences'
 import { useNearMe } from '@/lib/nearMe'
@@ -43,6 +44,7 @@ export function HomeScreen() {
   const router = useRouter()
   const [category, setCategory] = useCategoryParam()
   const [query, setQuery] = useState('')
+  const t = useT()
   const near = useNearMe()
   const posts = useQuery(`posts:home:${category ?? ''}:${near ?? ''}`, (r) =>
     r.listPosts({ category, location: near }),
@@ -66,8 +68,8 @@ export function HomeScreen() {
 
       <form role="search" onSubmit={search} className="lg:pt-5">
         <SearchBar
-          label="Search posts, people and places"
-          placeholder="Search posts, people, places..."
+          label={t('Search posts, people and places')}
+          placeholder={t('Search posts, people, places...')}
           value={query}
           onValueChange={setQuery}
         />
@@ -83,32 +85,33 @@ export function HomeScreen() {
       <section aria-labelledby="feed-title" className="space-y-3">
         <div>
           <h1 id="feed-title" className="text-3xl font-extrabold tracking-tight">
-            What&rsquo;s happening?
+            {t('What’s happening?')}
           </h1>
           <p className="text-sm text-muted">
             {category
               ? `${categoryOf(category).label} posts${near ? ` in ${near}` : ''}, newest first.`
               : near
                 ? `The latest from ${near}, newest first.`
-                : 'The latest from your community, newest first.'}
+                : t('The latest from your community, newest first.')}
           </p>
         </div>
         <ButtonLink href="/create" variant="lavender" size="lg" block>
-          <Megaphone className="size-5" aria-hidden="true" />+ Create a post
+          <Megaphone className="size-5" aria-hidden="true" />
+          {t('+ Create a post')}
         </ButtonLink>
         <PostList
           posts={posts}
           empty={
             <EmptyState
               icon={Megaphone}
-              title="Nothing here yet"
+              title={t('Nothing here yet')}
               action={<ButtonLink href="/create">Write the first post</ButtonLink>}
             >
               {category ? (
                 <>
                   No {categoryOf(category).label} posts.{' '}
                   <Link href="/home" className="font-semibold underline">
-                    Show all posts
+                    {t('Show all posts')}
                   </Link>
                 </>
               ) : near ? (

@@ -3,6 +3,7 @@
 import { Monitor, Moon, Sun, type LucideIcon } from 'lucide-react'
 import { useSyncExternalStore } from 'react'
 import { cn } from '@/lib/cn'
+import { useT } from '@/lib/i18n'
 import { readTheme, saveTheme, subscribeTheme, type ThemeChoice } from '@/lib/theme'
 
 const CHOICES: Array<[ThemeChoice, string, LucideIcon]> = [
@@ -13,10 +14,11 @@ const CHOICES: Array<[ThemeChoice, string, LucideIcon]> = [
 
 /** Light, dark, or follow the phone. Saved on this device only. */
 export function AppearanceSetting() {
+  const t = useT()
   const choice = useSyncExternalStore(subscribeTheme, readTheme, () => 'system' as const)
   return (
     <fieldset>
-      <legend className="mb-2 text-lg font-bold">Appearance</legend>
+      <legend className="mb-2 text-lg font-bold">{t('Appearance')}</legend>
       <div className="card grid grid-cols-3 gap-1 p-1">
         {CHOICES.map(([value, label, Icon]) => (
           <label
@@ -36,7 +38,7 @@ export function AppearanceSetting() {
               className="sr-only"
             />
             <Icon className="size-4" aria-hidden="true" />
-            {label}
+            {t(label)}
           </label>
         ))}
       </div>

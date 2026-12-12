@@ -9,6 +9,7 @@ import { Avatar } from '@/components/ui/Media'
 import { Notice } from '@/components/ui/States'
 import { Wordmark } from '@/components/ui/Wordmark'
 import { useRepository, useViewer } from '@/data/hooks'
+import { useT } from '@/lib/i18n'
 import { RadioBar } from '@/features/radio/RadioBar'
 import { useUnreadCount } from '@/features/notifications/NotificationBell'
 import { CATEGORIES } from '@/lib/categories'
@@ -32,6 +33,7 @@ function WithShownProfile({ children }: { children: Children }) {
 }
 
 function Sidebar({ shownProfile }: { shownProfile: string | null }) {
+  const t = useT()
   const pathname = usePathname()
   const viewer = useViewer()
   const unread = useUnreadCount()
@@ -55,7 +57,7 @@ function Sidebar({ shownProfile }: { shownProfile: string | null }) {
                   )}
                 >
                   <Icon className="size-5" strokeWidth={active ? 2.5 : 2} aria-hidden="true" />
-                  {label}
+                  {t(label)}
                   {href === '/notifications' && unread > 0 && (
                     <span className="ml-auto rounded-full bg-ink px-2 py-0.5 text-xs text-on-ink">
                       {unread}
@@ -148,6 +150,7 @@ function Aside() {
 }
 
 function BottomNav({ shownProfile }: { shownProfile: string | null }) {
+  const t = useT()
   const pathname = usePathname()
   const username = useViewer().data?.user.username ?? null
   return (
@@ -176,7 +179,7 @@ function BottomNav({ shownProfile }: { shownProfile: string | null }) {
                 ) : (
                   <Icon className="size-6" strokeWidth={active ? 2.6 : 2} aria-hidden="true" />
                 )}
-                {label}
+                {t(label)}
               </Link>
             </li>
           )

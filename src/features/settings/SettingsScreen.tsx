@@ -25,7 +25,9 @@ import { useRepository } from '@/data/hooks'
 import { RequireAccount } from '@/features/auth/RequireAccount'
 import { useSignOut } from '@/features/auth/useSignOut'
 import { IS_SHARED } from '@/lib/backend'
+import { useT } from '@/lib/i18n'
 import { AppearanceSetting } from './AppearanceSetting'
+import { LanguageSetting } from './LanguageSetting'
 import { DataSaverSetting } from './DataSaverSetting'
 
 const rowClass = 'flex min-h-14 w-full items-center gap-4 px-4 text-left font-medium hover:bg-ink/[0.04]'
@@ -33,15 +35,16 @@ const rowClass = 'flex min-h-14 w-full items-center gap-4 px-4 text-left font-me
 type Row = [href: string, label: string, icon: LucideIcon]
 
 function Group({ title, rows }: { title: string; rows: Row[] }) {
+  const t = useT()
   return (
-    <section aria-label={title}>
-      <h2 className="mb-2 text-lg font-bold">{title}</h2>
+    <section aria-label={t(title)}>
+      <h2 className="mb-2 text-lg font-bold">{t(title)}</h2>
       <ul className="card divide-y divide-line overflow-hidden">
         {rows.map(([href, label, Icon]) => (
           <li key={href}>
             <Link href={href} className={rowClass}>
               <Icon className="size-5" aria-hidden="true" />
-              <span className="flex-1">{label}</span>
+              <span className="flex-1">{t(label)}</span>
               <ChevronRight className="size-5 text-muted" aria-hidden="true" />
             </Link>
           </li>
@@ -56,6 +59,7 @@ export function SettingsScreen() {
   const router = useRouter()
   const toast = useToast()
   const signOut = useSignOut()
+  const t = useT()
   const [resetting, setResetting] = useState(false)
 
   return (
@@ -79,6 +83,7 @@ export function SettingsScreen() {
               ]}
             />
             <AppearanceSetting />
+            <LanguageSetting />
             <DataSaverSetting />
             <Group
               title="Privacy & safety"
@@ -99,7 +104,7 @@ export function SettingsScreen() {
             <div className="card divide-y divide-line overflow-hidden">
               <button type="button" className={`${rowClass} text-danger-ink`} onClick={() => void signOut()}>
                 <LogOut className="size-5" aria-hidden="true" />
-                Sign out
+                {t('Sign out')}
               </button>
               {!IS_SHARED && (
                 <button type="button" className={rowClass} onClick={() => setResetting(true)}>

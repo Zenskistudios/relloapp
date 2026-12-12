@@ -5,9 +5,11 @@ import { useId } from 'react'
 import type { CategoryId } from '@/data/types'
 import { CATEGORIES, categoryOf } from '@/lib/categories'
 import { cn } from '@/lib/cn'
+import { useT } from '@/lib/i18n'
 
 export function CategoryPill({ id, className }: { id: CategoryId; className?: string }) {
   const category = categoryOf(id)
+  const t = useT()
   return (
     <span
       className={cn(
@@ -17,7 +19,7 @@ export function CategoryPill({ id, className }: { id: CategoryId; className?: st
       )}
       title={category.label}
     >
-      {category.short}
+      {t(category.short)}
     </span>
   )
 }
@@ -32,6 +34,7 @@ export function CategoryChips({
   onChange: (value: CategoryId | null) => void
   activeClass?: string
 }) {
+  const t = useT()
   const options = [{ id: null, short: 'All', label: 'All categories' }, ...CATEGORIES]
   return (
     <div
@@ -53,7 +56,7 @@ export function CategoryChips({
               active ? activeClass : 'border-line bg-surface hover:border-ink',
             )}
           >
-            {option.short}
+            {t(option.short)}
           </button>
         )
       })}

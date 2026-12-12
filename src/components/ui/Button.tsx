@@ -1,7 +1,10 @@
+'use client'
+
 import Link from 'next/link'
 import type { ComponentProps } from 'react'
 import { LoaderCircle } from 'lucide-react'
 import { cn } from '@/lib/cn'
+import { useT } from '@/lib/i18n'
 
 const VARIANTS = {
   primary: 'bg-violet text-white shadow-sm hover:bg-violet-dark',
@@ -43,6 +46,7 @@ export function Button({
   type = 'button',
   ...props
 }: ComponentProps<'button'> & ButtonStyle & { pending?: boolean }) {
+  const t = useT()
   return (
     <button
       type={type}
@@ -52,7 +56,7 @@ export function Button({
       {...props}
     >
       {pending && <LoaderCircle className="size-4 animate-spin" aria-hidden="true" />}
-      {children}
+      {typeof children === 'string' ? t(children) : children}
     </button>
   )
 }
@@ -62,9 +66,15 @@ export function ButtonLink({
   size,
   block,
   className,
+  children,
   ...props
 }: ComponentProps<typeof Link> & ButtonStyle) {
-  return <Link className={cn(buttonClass({ variant, size, block }), className)} {...props} />
+  const t = useT()
+  return (
+    <Link className={cn(buttonClass({ variant, size, block }), className)} {...props}>
+      {typeof children === 'string' ? t(children) : children}
+    </Link>
+  )
 }
 
 export function IconButton({
