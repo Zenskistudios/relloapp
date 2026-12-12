@@ -52,3 +52,38 @@ self.addEventListener('fetch', (event) => {
     )
   }
 })
+
+// Phone alerts: the server sends a short title, text and the post's address.
+self.addEventListener('push', (event) => {
+  let data = {}
+  try {
+    data = event.data ? event.data.json() : {}
+  } catch {
+    // Not JSON: show a plain alert below.
+  }
+  const url = typeof data.url === 'string' && data.url.startsWith('/') ? data.url : '/home'
+  event.waitUntil(
+    self.registration.showNotification(data.title || 'New post on RELLO', {
+      body: data.body || '',
+      icon: '/icons/icon-192.png',
+      badge: '/icons/icon-192.png',
+      tag: url,
+      data: { url },
+    }),
+  )
+})
+
+self.addEventListener('notificationclick', (event) => {
+  event.notification.close()
+  const target = new URL(event.notification.data?.url || '/home', self.location.origin).href
+  event.waitUntil(
+    self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((windows) => {
+      for (const client of windows) {
+        if ('focus' in client) {
+          return client.navigate(target).then((c) => (c || client).focus(), () => client.focus())
+        }
+      }
+      return self.clients.openWindow(target)
+    }),
+  )
+})

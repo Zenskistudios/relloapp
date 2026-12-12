@@ -23,7 +23,7 @@ import {
   signedOut,
 } from '../checks'
 import { RelloError } from '../errors'
-import type { RelloRepository } from '../repository'
+import type { PushSubscriptionInput, RelloRepository } from '../repository'
 import type {
   Comment,
   CommentView,
@@ -499,6 +499,19 @@ export class SupabaseRepository implements RelloRepository {
   async getSettings(): Promise<Settings> {
     await this.requireViewer()
     return this.call<Settings>('app_settings')
+  }
+
+  async savePushSubscription(input: PushSubscriptionInput): Promise<void> {
+    await this.call('app_push_subscribe', {
+      p_endpoint: input.endpoint,
+      p_p256dh: input.p256dh,
+      p_auth: input.auth,
+      p_area: input.area,
+    })
+  }
+
+  async removePushSubscription(endpoint: string): Promise<void> {
+    await this.call('app_push_unsubscribe', { p_endpoint: endpoint })
   }
 
   async updateSettings(settings: Settings): Promise<Settings> {

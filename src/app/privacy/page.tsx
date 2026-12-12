@@ -137,6 +137,12 @@ function ServicePolicy() {
         The exact position is never sent to us or saved. Only the area name is saved, and only if you
         post it or set it as your default.
       </p>
+      <p>
+        If you turn on phone alerts, we save an alert address your browser creates for this phone,
+        and the state you chose, so we can notify you about new posts there. Alerts are delivered
+        through your browser&apos;s own push service (for example Google or Apple). You can turn them
+        off any time in Settings, which deletes the saved address.
+      </p>
 
       <h2>Why we use it</h2>
       <ul>

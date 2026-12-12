@@ -79,6 +79,8 @@ describe('worker', () => {
     ASSETS: { fetch: async () => assets() },
     SUPABASE_URL: SUPABASE,
     SUPABASE_PUBLISHABLE_KEY: 'sb_publishable_x',
+    VAPID_PUBLIC_KEY: 'k',
+    VAPID_SUBJECT: 'https://rello.test',
   })
   const ask = (e: ReturnType<typeof env>, query = `?id=${ID}`) =>
     worker.fetch(new Request(`https://rello.test/post${query}`), e)
@@ -116,5 +118,42 @@ describe('worker', () => {
     const res = await ask(env(() => new Response(null, { status: 308, headers: { location: '/post/' } })))
     expect(res.status).toBe(308)
     vi.unstubAllGlobals()
+  })
+})
+
+describe('worker /push/notify', () => {
+  const base = {
+    ASSETS: { fetch: async () => new Response('x') },
+    SUPABASE_URL: SUPABASE,
+    SUPABASE_PUBLISHABLE_KEY: 'k',
+    VAPID_PUBLIC_KEY: 'k',
+    VAPID_SUBJECT: 'https://rello.test',
+  }
+  const post = (env: object, auth?: string, body: unknown = {}) =>
+    worker.fetch(
+      new Request('https://rello.test/push/notify', {
+        method: 'POST',
+        headers: auth ? { authorization: `Bearer ${auth}` } : {},
+        body: JSON.stringify(body),
+      }),
+      env as never,
+    )
+
+  it('is off until both secrets are set', async () => {
+    expect((await post(base, 'x')).status).toBe(503)
+  })
+  it('rejects a wrong or missing secret', async () => {
+    const env = { ...base, PUSH_SECRET: 's3cret', VAPID_PRIVATE_KEY: 'd' }
+    expect((await post(env)).status).toBe(401)
+    expect((await post(env, 'nope')).status).toBe(401)
+  })
+  it('rejects a malformed request after the secret is accepted', async () => {
+    const env = { ...base, PUSH_SECRET: 's3cret', VAPID_PRIVATE_KEY: 'd' }
+    expect((await post(env, 's3cret', { nothing: true })).status).toBe(400)
+  })
+  it('does not answer GET', async () => {
+    const env = { ...base, PUSH_SECRET: 's3cret', VAPID_PRIVATE_KEY: 'd' }
+    const res = await worker.fetch(new Request('https://rello.test/push/notify'), env as never)
+    expect(res.status).toBe(404)
   })
 })

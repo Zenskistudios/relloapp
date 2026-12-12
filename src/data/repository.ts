@@ -30,6 +30,14 @@ import type {
  * listeners registered with `subscribe` once the change is saved. Failures are
  * thrown as `RelloError` with a message that can be shown as it is.
  */
+export interface PushSubscriptionInput {
+  endpoint: string
+  p256dh: string
+  auth: string
+  /** The state alerts are wanted for, such as "Lagos". */
+  area: string
+}
+
 export interface RelloRepository {
   /** Facts about where this implementation keeps data, for honest on-screen notes. */
   readonly info: {
@@ -93,6 +101,9 @@ export interface RelloRepository {
   /* settings and notifications */
   getSettings(): Promise<Settings>
   updateSettings(settings: Settings): Promise<Settings>
+  /** Remembers a phone that asked for alerts about new posts in one state. */
+  savePushSubscription(input: PushSubscriptionInput): Promise<void>
+  removePushSubscription(endpoint: string): Promise<void>
   listNotifications(): Promise<Notification[]>
   markNotificationsRead(): Promise<void>
 

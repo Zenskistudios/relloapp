@@ -27,6 +27,9 @@ export const IS_SHARED = SUPABASE !== null
  */
 export const ANALYTICS_TOKEN = process.env.NEXT_PUBLIC_CF_ANALYTICS_TOKEN?.trim() ?? ''
 
+/** Public by design: it only lets this site ask phones for permission to send alerts. */
+export const VAPID_PUBLIC_KEY = process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY?.trim() ?? ''
+
 export const EMAIL_SIGN_IN = process.env.NEXT_PUBLIC_RELLO_EMAIL_SIGNIN === 'on'
 
 /** The ways in that the sign-in screens offer. */

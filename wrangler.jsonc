@@ -12,11 +12,13 @@
     "directory": "./dist",
     "binding": "ASSETS",
     "not_found_handling": "404-page",
-    "run_worker_first": ["/post", "/post/"]
+    "run_worker_first": ["/post", "/post/", "/push/*"]
   },
   // Both values are public by design (the same two the site already sends to every visitor).
   "vars": {
     "SUPABASE_URL": "https://wuwqxmkggofkqoosucvr.supabase.co",
+    "VAPID_PUBLIC_KEY": "BAolDzt1m9-xkjZkTRfwpOsTMBFHcJa65upyKTDLXPNZ86g149Ne6fQk4VZDC3Fh67S6qQzaFFZdn3lJQQXl3rE",
+    "VAPID_SUBJECT": "https://smallbiztoolkitech.com",
     "SUPABASE_PUBLISHABLE_KEY": "sb_publishable_Aa3TFLTTa65l_VHTLB06_w_P2eclXcC"
   }
 }

@@ -679,6 +679,14 @@ export class LocalRepository implements RelloRepository {
     return this.settingsFor(db, this.requireUser(db).id)
   }
 
+  async savePushSubscription(): Promise<void> {
+    throw new RelloError('unsupported', 'Phone alerts need the server, which is not connected yet.')
+  }
+
+  async removePushSubscription(): Promise<void> {
+    // Nothing is ever saved in the preview.
+  }
+
   async updateSettings(settings: Settings): Promise<Settings> {
     return this.change((db) => {
       const user = this.requireUser(db)
