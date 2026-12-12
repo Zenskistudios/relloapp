@@ -1,4 +1,5 @@
 import { categoryOf } from '@/lib/categories'
+import { isKnownLocation } from '@/lib/locations'
 import { LIMITS, STORY_LIFETIME_MS } from '@/lib/limits'
 import { matchesLocation, matchesQuery } from '@/lib/search'
 import { isExpired } from '@/lib/time'
@@ -25,7 +26,7 @@ import {
   signedOut,
 } from '../checks'
 import { RelloError } from '../errors'
-import type { RelloRepository } from '../repository'
+import type { AreaCount, AreaInfo, RelloRepository } from '../repository'
 import {
   type Comment,
   type CommentView,
@@ -677,6 +678,43 @@ export class LocalRepository implements RelloRepository {
   async getSettings(): Promise<Settings> {
     const db = this.database.read()
     return this.settingsFor(db, this.requireUser(db).id)
+  }
+
+  async getArea(area: string): Promise<AreaInfo> {
+    const db = this.database.read()
+    const viewerId = db.session?.userId ?? null
+    const rows = (db.areas ?? []).filter((m) => m.area === area)
+    return { members: rows.length, joined: rows.some((m) => m.userId === viewerId) }
+  }
+
+  async listAreaCounts(): Promise<AreaCount[]> {
+    const counts = new Map<string, number>()
+    for (const { area } of this.database.read().areas ?? []) counts.set(area, (counts.get(area) ?? 0) + 1)
+    return [...counts].map(([area, members]) => ({ area, members })).sort((a, b) => b.members - a.members)
+  }
+
+  async listMyAreas(): Promise<string[]> {
+    const db = this.database.read()
+    const viewerId = db.session?.userId
+    return (db.areas ?? []).filter((m) => m.userId === viewerId).map((m) => m.area)
+  }
+
+  async joinArea(area: string): Promise<void> {
+    this.change((db) => {
+      const user = this.requireUser(db)
+      if (!isKnownLocation(area)) throw new RelloError('invalid', 'That is not an area we know.')
+      const mine = (db.areas ??= []).filter((m) => m.userId === user.id)
+      if (mine.some((m) => m.area === area)) return
+      if (mine.length >= 20) throw new RelloError('invalid', 'You can join up to 20 areas. Leave one first.')
+      db.areas.push({ userId: user.id, area })
+    })
+  }
+
+  async leaveArea(area: string): Promise<void> {
+    this.change((db) => {
+      const user = this.requireUser(db)
+      db.areas = (db.areas ?? []).filter((m) => !(m.userId === user.id && m.area === area))
+    })
   }
 
   async savePushSubscription(): Promise<void> {

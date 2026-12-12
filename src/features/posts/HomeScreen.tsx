@@ -11,6 +11,7 @@ import { SearchBar } from '@/components/ui/SearchBar'
 import { EmptyState } from '@/components/ui/States'
 import { Wordmark } from '@/components/ui/Wordmark'
 import { useQuery } from '@/data/hooks'
+import { MyAreas } from '@/features/communities/MyAreas'
 import { NotificationBell } from '@/features/notifications/NotificationBell'
 import { InstallPrompt } from '@/features/pwa/InstallPrompt'
 import { StoriesRow } from '@/features/stories/StoriesRow'
@@ -76,6 +77,7 @@ export function HomeScreen() {
       </form>
 
       <CategoryChips value={category} onChange={setCategory} />
+      <MyAreas />
       <NearMe area={near} />
       <StoriesRow />
       {!IS_SHARED && <PreviewNotice />}

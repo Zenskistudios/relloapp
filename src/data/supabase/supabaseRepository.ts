@@ -23,7 +23,12 @@ import {
   signedOut,
 } from '../checks'
 import { RelloError } from '../errors'
-import type { PushSubscriptionInput, RelloRepository } from '../repository'
+import type {
+  AreaCount,
+  AreaInfo,
+  PushSubscriptionInput,
+  RelloRepository,
+} from '../repository'
 import type {
   Comment,
   CommentView,
@@ -499,6 +504,26 @@ export class SupabaseRepository implements RelloRepository {
   async getSettings(): Promise<Settings> {
     await this.requireViewer()
     return this.call<Settings>('app_settings')
+  }
+
+  async getArea(area: string): Promise<AreaInfo> {
+    return (await this.call('app_area', { p_area: area })) as AreaInfo
+  }
+
+  async listAreaCounts(): Promise<AreaCount[]> {
+    return (await this.call('app_area_counts')) as AreaCount[]
+  }
+
+  async listMyAreas(): Promise<string[]> {
+    return (await this.call('app_my_areas')) as string[]
+  }
+
+  async joinArea(area: string): Promise<void> {
+    await this.call('app_join_area', { p_area: area })
+  }
+
+  async leaveArea(area: string): Promise<void> {
+    await this.call('app_leave_area', { p_area: area })
   }
 
   async savePushSubscription(input: PushSubscriptionInput): Promise<void> {

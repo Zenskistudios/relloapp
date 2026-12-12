@@ -5,6 +5,7 @@
  * Each starts afresh when that changes. They need a <Suspense> around them.
  */
 import { useSearchParams } from 'next/navigation'
+import { CommunityScreen } from '@/features/communities/CommunityScreen'
 import { EditScreen } from '@/features/posts/CreateScreen'
 import { PostScreen } from '@/features/posts/PostScreen'
 import { ProfileScreen } from '@/features/profile/ProfileScreen'
@@ -13,6 +14,11 @@ import { StoryViewer } from '@/features/stories/StoryViewer'
 export function PostFromAddress() {
   const id = useSearchParams().get('id') ?? ''
   return <PostScreen key={id} id={id} />
+}
+
+export function CommunityFromAddress() {
+  const name = useSearchParams().get('name') ?? ''
+  return <CommunityScreen key={name} area={name} />
 }
 
 export function EditFromAddress() {

@@ -38,6 +38,16 @@ export interface PushSubscriptionInput {
   area: string
 }
 
+export interface AreaInfo {
+  members: number
+  joined: boolean
+}
+
+export interface AreaCount {
+  area: string
+  members: number
+}
+
 export interface RelloRepository {
   /** Facts about where this implementation keeps data, for honest on-screen notes. */
   readonly info: {
@@ -104,6 +114,12 @@ export interface RelloRepository {
   /** Remembers a phone that asked for alerts about new posts in one state. */
   savePushSubscription(input: PushSubscriptionInput): Promise<void>
   removePushSubscription(endpoint: string): Promise<void>
+  /* area communities: an area is a place such as "Ikeja, Lagos" */
+  getArea(area: string): Promise<AreaInfo>
+  listAreaCounts(): Promise<AreaCount[]>
+  listMyAreas(): Promise<string[]>
+  joinArea(area: string): Promise<void>
+  leaveArea(area: string): Promise<void>
   listNotifications(): Promise<Notification[]>
   markNotificationsRead(): Promise<void>
 

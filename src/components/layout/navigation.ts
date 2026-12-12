@@ -1,6 +1,7 @@
 import {
   Bell,
   Bookmark,
+  Users,
   CirclePlus,
   CircleDashed,
   Activity,
@@ -43,6 +44,7 @@ export const BOTTOM_NAV: NavItem[] = [home, explore, create, stories, profile]
 export const SIDEBAR_NAV: NavItem[] = [
   home,
   explore,
+  { href: '/communities', label: 'Communities', icon: Users, match: (p) => p === '/communities' || p === '/community' },
   live,
   radio,
   stories,

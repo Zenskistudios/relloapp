@@ -27,6 +27,8 @@ export interface Database {
   posts: Post[]
   likes: Like[]
   bookmarks: Bookmark[]
+  /** Added later, so older saved copies do not have it. */
+  areas?: Array<{ userId: string; area: string }>
   reposts: Repost[]
   comments: Comment[]
   stories: Story[]
