@@ -7,6 +7,7 @@ import { UseMyLocation } from '@/components/ui/UseMyLocation'
 import { useToast } from '@/components/ui/Toast'
 import type { Settings } from '@/data/types'
 import { useAction } from '@/features/auth/useAction'
+import { AutoAreaSetting } from './AutoAreaSetting'
 
 export function LocationForm({ settings }: { settings: Settings }) {
   const act = useAction()
@@ -33,6 +34,7 @@ export function LocationForm({ settings }: { settings: Settings }) {
         onChange={setLocation}
       />
       <UseMyLocation onFound={setLocation} />
+      <AutoAreaSetting />
       <Button
         type="submit"
         variant="lavender"

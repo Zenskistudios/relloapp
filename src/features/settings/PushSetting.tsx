@@ -8,13 +8,11 @@ import { useToast } from '@/components/ui/Toast'
 import { UseMyLocation } from '@/components/ui/UseMyLocation'
 import { useAction } from '@/features/auth/useAction'
 import { readNearMe, stateOf } from '@/lib/nearMe'
-import { currentPushSubscription, pushSupported, subscribeThisPhone, unsubscribeThisPhone } from '@/lib/push'
-
-const AREA_KEY = 'rello-push-area'
+import { currentPushSubscription, PUSH_AREA_KEY, pushSupported, subscribeThisPhone, unsubscribeThisPhone } from '@/lib/push'
 
 const savedArea = () => {
   try {
-    return localStorage.getItem(AREA_KEY)
+    return localStorage.getItem(PUSH_AREA_KEY)
   } catch {
     return null
   }
@@ -58,7 +56,7 @@ export function PushSetting() {
       )
     } else if (await act((r) => r.savePushSubscription({ ...phone, area }))) {
       try {
-        localStorage.setItem(AREA_KEY, area)
+        localStorage.setItem(PUSH_AREA_KEY, area)
       } catch {
         // Not saved on this device; alerts still work.
       }
@@ -73,7 +71,7 @@ export function PushSetting() {
     const endpoint = await unsubscribeThisPhone().catch(() => null)
     if (endpoint) await act((r) => r.removePushSubscription(endpoint))
     try {
-      localStorage.removeItem(AREA_KEY)
+      localStorage.removeItem(PUSH_AREA_KEY)
     } catch {
       // Nothing to clear.
     }

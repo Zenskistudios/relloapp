@@ -2,6 +2,7 @@
 
 import { MapPin, X } from 'lucide-react'
 import { UseMyLocation } from '@/components/ui/UseMyLocation'
+import { saveAutoArea } from '@/lib/autoArea'
 import { saveNearMe, stateOf } from '@/lib/nearMe'
 
 /** Lets Home show only posts from the person's own state. Asks the phone only when tapped. */
@@ -23,7 +24,10 @@ export function NearMe({ area }: { area: string | null }) {
         <button
           type="button"
           aria-label="Show posts from everywhere"
-          onClick={() => saveNearMe(null)}
+          onClick={() => {
+            saveAutoArea(false)
+            saveNearMe(null)
+          }}
           className="grid size-8 place-items-center rounded-full hover:bg-ink/10"
         >
           <X className="size-4" aria-hidden="true" />

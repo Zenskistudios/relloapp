@@ -21,6 +21,14 @@ const toText = (buffer: ArrayBuffer | null) =>
         .replace(/=+$/, '')
     : ''
 
+export const PUSH_AREA_KEY = 'rello-push-area'
+
+export function pushKeys(subscription: PushSubscription) {
+  const p256dh = toText(subscription.getKey('p256dh'))
+  const auth = toText(subscription.getKey('auth'))
+  return p256dh && auth ? { endpoint: subscription.endpoint, p256dh, auth } : null
+}
+
 export async function currentPushSubscription(): Promise<PushSubscription | null> {
   const registration = await navigator.serviceWorker.ready
   return registration.pushManager.getSubscription()

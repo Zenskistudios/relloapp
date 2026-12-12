@@ -138,6 +138,11 @@ function ServicePolicy() {
         post it or set it as your default.
       </p>
       <p>
+        If you switch on “Keep my area up to date” in Settings, RELLO checks your phone&apos;s
+        location each time you open the app and keeps only the state name on your device (and, if
+        you use phone alerts, the state for your alerts). It is off unless you turn it on.
+      </p>
+      <p>
         If you turn on phone alerts, we save an alert address your browser creates for this phone,
         and the state you chose, so we can notify you about new posts there. Alerts are delivered
         through your browser&apos;s own push service (for example Google or Apple). You can turn them
